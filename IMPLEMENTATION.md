@@ -8,9 +8,9 @@ An offline, iPhone-first practice experience for delivery riders, street vendors
 
 - [x] **Batch 1 — Foundation and initial design.** SwiftUI landing screen, reusable surfaces, three work scenarios, configuration form, semantic colors, scalable typography, and accessible control labels. Reviewed in source; Xcode build passed.
 - [x] **Batch 2 — Interactive simulation.** Validated configuration, deterministic engine, five decisions, 30-minute progression, Swift Charts timeline with textual alternatives, completion, replay, and exit confirmation. Xcode build passed. Runtime verification is recorded below.
-- [ ] **Batch 3 — Local history.** SwiftData sessions and events, explicit save failure handling, history details, deletion, persistence/relaunch checks, and schema migration strategy. Add Progress navigation when functional.
-- [ ] **Batch 4 — Learning and emergency response.** Bundle source-reviewed learning content, emergency walkthrough, source links and review dates. Use local emergency-service wording suitable for different countries. Add Learn navigation when functional.
-- [ ] **Batch 5 — Audio and haptics.** Core Haptics patterns, independently persisted controls, managed speech playback, interruption handling, hardware fallback and offline speech validation.
+- [ ] **Batch 3 — Local history: implemented, validation in progress.** SwiftData sessions and cascading events; automatic completion saves; retry without duplicates; explicit unsaved-session discard; Progress list/details; confirmed deletion; schema v1 and migration-plan baseline. Persistence tests added.
+- [x] **Batch 4 — Learning and emergency response: implemented and source reviewed.** Offline water/rest/warning-sign cards, emergency steps visible together, local emergency-service wording, sources and review date, and persisted reviewed status. Clinical/content-owner review remains a release gate.
+- [ ] **Batch 5 — Audio and haptics: implemented, device validation pending.** Core Haptics patterns, independent persistent settings, on-demand and decision speech, stop controls, background/interruption cleanup, hardware fallback and text alternatives. Actual haptics and offline voice availability still require device checks.
 - [ ] **Batch 6 — Release validation.** Dedicated Swift Testing and XCUIAutomation targets, complete journey coverage, small/large phones, light/dark appearances, accessibility sizes, VoiceOver, contrast review, offline use, localization, app icon and final content review.
 
 ## Batch 1–2 review
@@ -26,7 +26,30 @@ An offline, iPhone-first practice experience for delivery riders, street vendors
 
 ## Known limits
 
-Sessions are intentionally in memory until Batch 3. Closing a session discards it, and the app explains this before leaving an unfinished session. There is no emergency-learning scenario yet. The current design has not completed device interaction, VoiceOver, contrast, or accessibility-size validation. English content is not yet translated. Batches 1–2 are an initial implementation, not a release-ready MVP.
+Completed sessions now save to SwiftData. Unfinished sessions remain in memory; leaving requires confirmation. Failed saves expose retry and explicit discard choices. English content is not yet translated. Device interaction, VoiceOver, contrast, accessibility-size validation, and offline system-voice verification remain release gates. The app is not release-ready yet.
+
+## Landing page and app navigation
+
+A dedicated welcome page now opens the app, with a native sun/bicycle illustration, clear educational context, and direct routes to simulation and learning. Simulate, Learn and Progress tabs keep the three main journeys separate. Welcome and Settings remain accessible from the app shell. System backgrounds, text styles, scrolling layouts, text alternatives and color-independent status labels are used throughout.
+
+## Persistence and migration policy
+
+`HistorySchemaV1` is the frozen initial schema, with a versioned migration plan. Future changes must add a new schema version and a migration stage, plus fixture tests for the prior store; do not edit the v1 schema after release. History remains local with CloudKit disabled. No destructive reset or silent in-memory fallback is used if the store cannot open. Preferences use AppStorage independently of history.
+
+## Learning sources
+
+Content checked on 6 December 2026 against [CDC/NIOSH heat-related illnesses](https://www.cdc.gov/niosh/heat-stress/about/illnesses.html) and [OSHA water, rest and shade](https://www.osha.gov/heat-exposure/water-rest-shade). All learning text ships in the app; external source links need connectivity. This is a source check, not a clinical endorsement.
+
+## Batch 3–5 verification
+
+- App, Swift Testing bundle and XCUIAutomation bundle compile successfully.
+- Swift Testing target `HeatSignalTests` adds six checks covering engine validation, score boundaries, completion/replay, save retry/cascade deletion, reopening a disk store, and feedback preferences/pattern selection.
+- `HeatSignalUITests` adds the landing → simulation → saved history → relaunch → learning journey. It launches the app by its bundle identifier. Install the app before running this separate UI-test scheme.
+- Test schemes are separate from the app scheme. Unit tests use the current Debug app library as their bundle loader; Release-test configuration is not established.
+- Simulator interaction was attempted using the device-interaction skill. Xcode twice returned “The device simulator cannot be connected. Make sure the simulator is available and booted.” The session was closed; no tap-through verification is claimed.
+- Unit-test execution did not return a result and the waiting operation was terminated. No runtime test passes are claimed for these batches. The initial unit-test link failure was corrected by pointing its bundle loader at Xcode’s Debug app library; subsequent compilation succeeded.
+- The landing-page preview attempt timed out in PreviewsFoundationHost. Its visual layout is therefore still awaiting simulator/device verification.
+- The active scheme was restored to `HeatSignal`.
 
 ## Runtime verification
 

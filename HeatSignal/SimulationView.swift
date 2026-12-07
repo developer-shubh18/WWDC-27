@@ -1,10 +1,17 @@
 import SwiftUI
 import Charts
+import SwiftData
 
 struct SimulationView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: SimulationViewModel
     @State private var confirmExit = false
+    @Environment(\.modelContext) private var context
+    @Environment(GuidanceService.self) private var guidance
+    @State private var runID = UUID()
+    @State private var saved = false
+    @State private var saveFailed = false
+    @State private var pendingExit = false
 
     init(configuration: ScenarioConfiguration) {
         _model = State(initialValue: SimulationViewModel(configuration: configuration))
@@ -14,7 +21,17 @@ struct SimulationView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if model.isComplete {
-                    SimulationSummaryView(events: model.events, restart: model.restart)
+                    SimulationSummaryView(events: model.events) {
+                        if saved { replay() } else { pendingExit = false; confirmExit = true }
+                    }
+                    Surface {
+                        if saved {
+                            Label("Saved to Progress", systemImage: "checkmark.circle")
+                        } else {
+                            Text(saveFailed ? "Your shift couldn’t be saved. Try again before leaving." : "Saving your shift…")
+                            Button("Retry save", action: saveSession)
+                        }
+                    }
                 } else {
                     ExposureStatusView(category: model.category, minute: model.elapsedMinutes,
                                        duration: model.configuration.durationMinutes)
@@ -25,6 +42,9 @@ struct SimulationView: View {
                         ForEach(WorkDecision.allCases) { decision in
                             Button {
                                 model.decide(decision)
+                                guidance.play(category: model.category)
+                                guidance.speak(model.category.title + ". " + decision.explanation)
+                                if model.isComplete { saveSession() }
                             } label: {
                                 Label(LocalizedStringKey(decision.title), systemImage: decision.symbol)
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -33,6 +53,7 @@ struct SimulationView: View {
                         }
                     }
                 }
+                GuidanceControls(text: model.category.title + ". " + (model.events.last?.explanation ?? ""))
                 ExposureTimelineView(events: model.events)
                 EducationalNote()
             }
@@ -46,15 +67,37 @@ struct SimulationView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(model.isComplete ? "Done" : "Close") {
-                    if model.isComplete { dismiss() } else { confirmExit = true }
+                    if saved { dismiss() } else { pendingExit = true; confirmExit = true }
                 }
             }
         }
         .confirmationDialog("Leave this practice shift?", isPresented: $confirmExit, titleVisibility: .visible) {
-            Button("Leave shift", role: .destructive) { dismiss() }
+            Button("Discard unsaved shift", role: .destructive) {
+                if pendingExit { dismiss() } else { replay() }
+            }
         } message: {
-            Text("This practice session will not be saved.")
+            Text("This shift has not been saved. Discarding it removes this practice session.")
         }
+        .onDisappear { guidance.stop() }
+    }
+
+    private func saveSession() {
+        guard model.isComplete, !saved else { return }
+        do {
+            try SessionStore.save(id: runID, configuration: model.configuration, events: model.events, in: context)
+            saved = true
+            saveFailed = false
+        } catch {
+            saveFailed = true
+        }
+    }
+
+    private func replay() {
+        guidance.stop()
+        runID = UUID()
+        saved = false
+        saveFailed = false
+        model.restart()
     }
 }
 

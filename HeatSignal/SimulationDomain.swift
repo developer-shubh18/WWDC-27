@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-enum WorkScenario: String, CaseIterable, Identifiable {
+enum WorkScenario: String, Codable, CaseIterable, Identifiable {
     case delivery, vending, outdoor
     var id: Self { self }
     var title: String {
@@ -27,7 +27,7 @@ enum WorkScenario: String, CaseIterable, Identifiable {
     }
 }
 
-enum ActivityLevel: Int, CaseIterable, Identifiable {
+enum ActivityLevel: Int, Codable, CaseIterable, Identifiable {
     case light, moderate, strenuous
     var id: Self { self }
     var title: String {
@@ -39,7 +39,7 @@ enum ActivityLevel: Int, CaseIterable, Identifiable {
     }
 }
 
-struct ScenarioConfiguration {
+struct ScenarioConfiguration: Codable {
     var scenario: WorkScenario = .delivery
     var temperatureCelsius = 32.0
     var humidityPercentage = 60.0
