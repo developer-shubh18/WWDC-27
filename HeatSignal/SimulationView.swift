@@ -78,6 +78,7 @@ struct SimulationView: View {
         } message: {
             Text("This shift has not been saved. Discarding it removes this practice session.")
         }
+        .onAppear { guidance.play(category: model.category) }
         .onDisappear { guidance.stop() }
     }
 
@@ -98,6 +99,7 @@ struct SimulationView: View {
         saved = false
         saveFailed = false
         model.restart()
+        guidance.play(category: model.category)
     }
 }
 
@@ -114,6 +116,7 @@ struct ExposureStatusView: View {
                 .font(.largeTitle.bold())
                 .foregroundStyle(HeatStyle.color(for: category))
                 .fixedSize(horizontal: false, vertical: true)
+            Text(HapticCue(category: category).label).font(.subheadline)
             Text("The category describes this scenario, not your health or a safe limit for work.")
                 .foregroundStyle(.secondary)
             ProgressView(value: Double(minute), total: Double(duration))

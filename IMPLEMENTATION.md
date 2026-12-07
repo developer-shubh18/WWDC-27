@@ -53,6 +53,22 @@ Content checked on 6 December 2026 against [CDC/NIOSH heat-related illnesses](ht
 
 ## Runtime verification
 
+### Batch 5–6 follow-up — 7 December 2026
+
+- Batch 5: connected cues to initial simulation entry and replay, alongside existing decision and emergency-learning alerts. Added descriptions of all four pulse patterns, four Settings samples, a Stop feedback control, and visible unsupported-hardware/error messaging. Haptic output is injectable for integration checks; engine callbacks use generation tokens so callbacks from replaced engines cannot clear current playback. Stopping discards the engine; the next explicit cue recreates it without replaying stale alerts.
+- Batch 6: added a Swift Testing integration check for simulation/emergency routing, preference gating, stop, failure messaging and recovery. Added an XCUIAutomation Settings journey for preference persistence and sample-button enablement. Seven unit tests are now discovered by the app scheme; UI tests remain in the separate HeatSignalUITests scheme.
+- Validation: the app, unit-test build and UI-test build all succeeded on the iPhone 18 Pro destination. Build the app before the unit-test bundle, which currently depends on its built module/library.
+- Execution remains unverified: the unit-test tool returned no result after several minutes; its waiting operation was terminated. A focused RunCodeSnippet attempt timed out after 60 seconds. The UI execution request was rejected because Xcode still reported a test run in progress. Terminating the tool wait did not cancel that Xcode run. No runtime passes are claimed. The active scheme was restored to HeatSignal.
+- Batch 6 remains open: finish runtime journeys, small/large-device and light/dark checks, accessibility-size and VoiceOver checks, contrast review, offline speech checks, localization, app icon and final content review.
+
+Physical-device feedback acceptance checks:
+
+1. In Settings, enable Haptic cues and try each sample: one gentle pulse, two pulses, three pulses and four emergency-learning pulses. Confirm the text describes the selected cue.
+2. Disable Haptic cues; samples must be disabled and simulation/emergency navigation must remain silent. Reopen Settings and verify the preference persists. Audio remains independently controlled.
+3. Start a shift, make decisions, complete and replay it; confirm cues match the displayed category. Open Emergency response and confirm its distinct four-pulse cue.
+4. Stop feedback, leave the screen, background the app and interrupt audio. Confirm playback stops and a later explicit action can play a fresh cue without replaying an old alert.
+5. On unsupported hardware, confirm the visible fallback and all learning/simulation text remain usable. With networking disabled, verify the installed English voice or its visible fallback.
+
 Passed in Xcode RunCodeSnippet: default calculation, invalid inputs (NaN and out-of-range humidity), category boundaries, score clamping, recovery and hydration effects, chronological progression, completion guard, and replay reset. These runtime assertions do not replace the dedicated test targets planned in Batch 6.
 
 The landing screen also rendered successfully in an iPhone 18 Pro preview on iOS 27.2. This preview does not establish full device or accessibility validation.

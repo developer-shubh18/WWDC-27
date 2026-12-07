@@ -17,8 +17,18 @@ struct SettingsView: View {
             Section("Try the feedback") {
                 Button("Hear a sample") { guidance.speak("Heat Signal. Practice heat-safety decisions before your next shift.") }
                     .disabled(!audioEnabled)
-                Button("Feel an elevated exposure cue") { guidance.play(category: .elevated) }
+                ForEach(HapticCue.allCases) { cue in
+                    Button {
+                        let category: ExposureCategory = cue == .lower ? .lower : cue == .elevated ? .elevated : .high
+                        guidance.play(category: category, emergency: cue == .emergency)
+                    } label: {
+                        Text(cue.label)
+                    }
                     .disabled(!hapticsEnabled)
+                    .accessibilityIdentifier("hapticSample\(cue.rawValue)")
+                }
+                Button("Stop feedback") { guidance.stop() }
+                if let message = guidance.hapticMessage { Text(message).font(.footnote) }
                 Button("Stop audio") { guidance.stopSpeech() }
                     .disabled(!guidance.isSpeaking)
                 if let message = guidance.audioMessage { Text(message).font(.footnote) }
@@ -52,6 +62,9 @@ struct GuidanceControls: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+            }
+            if let message = guidance.hapticMessage {
+                Text(message).font(.footnote).foregroundStyle(.secondary)
             }
             if let message = guidance.audioMessage {
                 Text(message).font(.footnote).foregroundStyle(.secondary)

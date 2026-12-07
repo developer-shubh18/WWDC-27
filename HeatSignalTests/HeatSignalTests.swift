@@ -4,6 +4,20 @@ import Testing
 @testable import HeatSignal
 
 @MainActor
+private final class RecordingHapticOutput: HapticOutput {
+    var cues: [HapticCue] = []
+    var stopCount = 0
+    var shouldFail = false
+
+    func play(_ cue: HapticCue) throws {
+        if shouldFail { throw CocoaError(.featureUnsupported) }
+        cues.append(cue)
+    }
+
+    func stop() { stopCount += 1 }
+}
+
+@MainActor
 struct HeatSignalTests {
     @Test func engineRejectsInvalidInputs() {
         var configuration = ScenarioConfiguration()
@@ -81,13 +95,41 @@ struct HeatSignalTests {
         #expect(sessions.first?.events.count == 5)
     }
 
+    @Test func hapticIntegrationHonorsPreferencesAndRecovers() throws {
+        let suite = "HeatSignalHaptics." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let output = RecordingHapticOutput()
+        let guidance = GuidanceService(defaults: defaults, haptics: output)
+        let model = SimulationViewModel(configuration: ScenarioConfiguration())
+        guidance.play(category: model.category)
+        model.decide(.work)
+        guidance.play(category: model.category)
+        guidance.play(category: .high, emergency: true)
+        #expect(output.cues == [.elevated, HapticCue(category: model.category), .emergency])
+        defaults.set(false, forKey: "hapticsEnabled")
+        guidance.play(category: .high)
+        #expect(output.cues.count == 3)
+        guidance.stop()
+        #expect(output.stopCount == 1)
+        defaults.set(true, forKey: "hapticsEnabled")
+        output.shouldFail = true
+        guidance.play(category: .high)
+        #expect(guidance.hapticMessage != nil)
+        output.shouldFail = false
+        guidance.play(category: .lower)
+        #expect(output.cues.last == .lower)
+        #expect(guidance.hapticMessage == nil)
+        #expect(!guidance.isSpeaking)
+    }
+
     @Test func feedbackPreferencesAndPatterns() throws {
         let suite = "HeatSignalChecks." + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(false, forKey: "audioEnabled")
         defaults.set(false, forKey: "hapticsEnabled")
-        let guidance = GuidanceService(defaults: defaults)
+        let guidance = GuidanceService(defaults: defaults, haptics: RecordingHapticOutput())
         guidance.speak("This should remain silent.")
         guidance.play(category: .high)
         #expect(!guidance.isSpeaking)

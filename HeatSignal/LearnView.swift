@@ -89,6 +89,7 @@ struct EmergencyLearningView: View {
                         .font(.headline)
                     Text("Heat Signal cannot place an emergency call or detect an emergency.")
                         .font(.footnote).foregroundStyle(.secondary)
+                    Text(HapticCue.emergency.label).font(.subheadline)
                     GuidanceControls(text: EmergencyStep.spokenText)
                 }
                 ForEach(EmergencyStep.steps) { step in

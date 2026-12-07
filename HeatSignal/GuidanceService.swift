@@ -11,17 +11,18 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var audioMessage: String?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
-    @ObservationIgnored private var engine: CHHapticEngine?
-    @ObservationIgnored private var player: (any CHHapticPatternPlayer)?
+    private(set) var hapticMessage: LocalizedStringResource?
+    @ObservationIgnored private let haptics: any HapticOutput
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, haptics: (any HapticOutput)? = nil) {
         self.defaults = defaults
+        self.haptics = haptics ?? CoreHapticOutput()
         super.init()
         synthesizer.delegate = self
     }
 
     static func pulseCount(category: ExposureCategory, emergency: Bool = false) -> Int {
-        emergency ? 4 : category.rawValue + 1
+        HapticCue(category: category, emergency: emergency).pulseCount
     }
 
     func speak(_ text: String) {
@@ -47,38 +48,12 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
 
     func play(category: ExposureCategory, emergency: Bool = false) {
         guard defaults.object(forKey: "hapticsEnabled") as? Bool ?? true else { return }
-        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else {
-            UINotificationFeedbackGenerator().notificationOccurred(emergency || category == .high ? .warning : .success)
-            return
-        }
+        let cue = HapticCue(category: category, emergency: emergency)
+        hapticMessage = nil
         do {
-            if engine == nil {
-                let newEngine = try CHHapticEngine()
-                newEngine.isAutoShutdownEnabled = true
-                newEngine.resetHandler = { [weak self] in
-                    Task { @MainActor in self?.engine = nil; self?.player = nil }
-                }
-                newEngine.stoppedHandler = { [weak self] _ in
-                    Task { @MainActor in self?.player = nil }
-                }
-                engine = newEngine
-            }
-            guard let engine else { return }
-            try engine.start()
-            try player?.stop(atTime: CHHapticTimeImmediate)
-            let events = (0..<Self.pulseCount(category: category, emergency: emergency)).map { index in
-                CHHapticEvent(eventType: .hapticTransient, parameters: [
-                    CHHapticEventParameter(parameterID: .hapticIntensity, value: category == .lower && !emergency ? 0.35 : 0.75),
-                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.5)
-                ], relativeTime: Double(index) * 0.22)
-            }
-            let pattern = try CHHapticPattern(events: events, parameters: [])
-            player = try engine.makePlayer(with: pattern)
-            try player?.start(atTime: CHHapticTimeImmediate)
+            try haptics.play(cue)
         } catch {
-            engine = nil
-            player = nil
-            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            hapticMessage = "Custom haptics aren’t available. Follow the on-screen guidance."
         }
     }
 
@@ -94,9 +69,7 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     func stopHaptics() {
-        try? player?.stop(atTime: CHHapticTimeImmediate)
-        engine?.stop(completionHandler: nil)
-        player = nil
+        haptics.stop()
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
@@ -105,5 +78,97 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
             self.isSpeaking = false
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
+    }
+}
+
+enum HapticCue: Int, CaseIterable, Identifiable {
+    case lower = 1, elevated, high, emergency
+
+    var id: Int { rawValue }
+    var pulseCount: Int { rawValue }
+    var intensity: Float { self == .lower ? 0.35 : 0.75 }
+    var label: LocalizedStringResource {
+        switch self {
+        case .lower: "Lower exposure · one gentle pulse"
+        case .elevated: "Elevated exposure · two pulses"
+        case .high: "High exposure · three pulses"
+        case .emergency: "Emergency learning · four pulses"
+        }
+    }
+
+    init(category: ExposureCategory, emergency: Bool = false) {
+        if emergency { self = .emergency }
+        else {
+            switch category {
+            case .lower: self = .lower
+            case .elevated: self = .elevated
+            case .high: self = .high
+            }
+        }
+    }
+}
+
+@MainActor
+protocol HapticOutput {
+    func play(_ cue: HapticCue) throws
+    func stop()
+}
+
+@MainActor
+final class CoreHapticOutput: HapticOutput {
+    private var engine: CHHapticEngine?
+    private var player: (any CHHapticPatternPlayer)?
+    private var generation = UUID()
+
+    func play(_ cue: HapticCue) throws {
+        guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else {
+            throw CocoaError(.featureUnsupported)
+        }
+        do {
+            if engine == nil {
+                let newEngine = try CHHapticEngine()
+                let token = UUID()
+                generation = token
+                newEngine.isAutoShutdownEnabled = true
+                newEngine.playsHapticsOnly = true
+                // Ignore late callbacks from an engine that has already been replaced.
+                newEngine.resetHandler = { [weak self] in
+                    Task { @MainActor in
+                        guard let self, self.generation == token else { return }
+                        self.stop()
+                    }
+                }
+                newEngine.stoppedHandler = { [weak self] _ in
+                    Task { @MainActor in
+                        guard let self, self.generation == token else { return }
+                        self.stop()
+                    }
+                }
+                engine = newEngine
+            }
+            guard let engine else { return }
+            try engine.start()
+            try? player?.stop(atTime: CHHapticTimeImmediate)
+            let events = (0..<cue.pulseCount).map { index in
+                CHHapticEvent(eventType: .hapticTransient, parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: cue.intensity),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.5)
+                ], relativeTime: Double(index) * 0.22)
+            }
+            let pattern = try CHHapticPattern(events: events, parameters: [])
+            player = try engine.makePlayer(with: pattern)
+            try player?.start(atTime: CHHapticTimeImmediate)
+        } catch {
+            stop()
+            throw error
+        }
+    }
+
+    func stop() {
+        generation = UUID()
+        try? player?.stop(atTime: CHHapticTimeImmediate)
+        player = nil
+        engine?.stop(completionHandler: nil)
+        engine = nil
     }
 }
