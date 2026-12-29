@@ -113,6 +113,9 @@ nonisolated struct SimulationEvent: Identifiable {
     let score: Double
     let title: String
     let explanation: String
+    /// Set for story shifts only; older shifts have neither.
+    var choiceID: String? = nil
+    var work: Int? = nil
     var category: ExposureCategory { HeatRiskEngine.category(for: score) }
 }
 
