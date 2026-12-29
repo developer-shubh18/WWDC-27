@@ -5,9 +5,9 @@ struct PresentationTests {
     private func words(_ text: String) -> Int { text.split(whereSeparator: \.isWhitespace).count }
 
     @Test func temperaturesConvert() {
-        #expect(TemperatureText.string(celsius: 38, fahrenheit: false) == "38 °C")
-        #expect(TemperatureText.string(celsius: 38, fahrenheit: true) == "100 °F")
-        #expect(TemperatureText.string(celsius: 30, fahrenheit: true) == "86 °F")
+        #expect(TemperatureText.string(celsius: 38, fahrenheit: false) == "38\u{00A0}°C")
+        #expect(TemperatureText.string(celsius: 38, fahrenheit: true) == "100\u{00A0}°F")
+        #expect(TemperatureText.string(celsius: 30, fahrenheit: true) == "86\u{00A0}°F")
     }
 
     @Test func costWordingIsHonest() {

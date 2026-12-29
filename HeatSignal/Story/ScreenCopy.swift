@@ -21,7 +21,8 @@ nonisolated enum ScreenCopy {
 nonisolated enum TemperatureText {
     static func string(celsius: Double, fahrenheit: Bool) -> String {
         let value = fahrenheit ? celsius * 9 / 5 + 32 : celsius
-        return value.formatted(.number.precision(.fractionLength(0))) + (fahrenheit ? " °F" : " °C")
+        // A non-breaking space keeps the number and its unit on one line.
+        return value.formatted(.number.precision(.fractionLength(0))) + "\u{00A0}" + (fahrenheit ? "°F" : "°C")
     }
 }
 

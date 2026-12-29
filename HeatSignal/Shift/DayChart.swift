@@ -51,6 +51,8 @@ struct DayChart: View {
                     }
                 }
             }
+            // Larger labels would cover the lines. The summary below grows with the reader's setting.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .frame(height: 200)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Illustrative exposure through the day")

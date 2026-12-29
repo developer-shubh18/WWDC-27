@@ -180,6 +180,7 @@ struct ExposureTimelineView: View {
             .chartYScale(domain: 0...100)
             .chartXScale(domain: 0...max(30, events.last?.minute ?? 30))
             .chartXAxisLabel("Simulated minutes")
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .frame(height: 180)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Illustrative exposure timeline")
