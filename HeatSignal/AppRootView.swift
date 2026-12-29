@@ -9,38 +9,25 @@ struct AppRootView: View {
     @State private var selection: AppSection = .simulate
     @State private var showSettings = false
     @State private var feedback: GuidanceService
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     init(defaults: UserDefaults = .standard) {
         _feedback = State(initialValue: GuidanceService(defaults: defaults))
     }
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
             if enteredApp {
                 TabView(selection: $selection) {
                     Tab("Simulate", systemImage: "sun.max", value: .simulate) {
-                        ContentView()
+                        ContentView(openSettings: openSettings)
                     }
                     Tab("Learn", systemImage: "book", value: .learn) {
-                        NavigationStack { LearnView() }
+                        NavigationStack { LearnView().settingsToolbar(open: openSettings) }
                     }
                     Tab("Progress", systemImage: "chart.xyaxis.line", value: .progress) {
-                        NavigationStack { HistoryView() }
+                        NavigationStack { HistoryView().settingsToolbar(open: openSettings) }
                     }
-                }
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-                    layout {
-                        Button("Welcome", systemImage: "house") { enteredApp = false }
-                        if !dynamicTypeSize.isAccessibilitySize { Spacer() }
-                        Button("Settings", systemImage: "slider.horizontal.3") { showSettings = true }
-                    }
-                    .font(.subheadline)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .background(.bar)
                 }
             } else {
                 LandingView { section in
@@ -50,7 +37,10 @@ struct AppRootView: View {
             }
         }
         .tint(HeatStyle.accent)
-        .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
+        .sheet(isPresented: $showSettings) {
+            NavigationStack { SettingsView(showWelcome: { enteredApp = false }) }
+                .tint(HeatStyle.accent)
+        }
         .environment(feedback)
         .onChange(of: selection) { _, _ in feedback.stop() }
         .onChange(of: enteredApp) { _, _ in feedback.stop() }
@@ -61,6 +51,19 @@ struct AppRootView: View {
         .task {
             for await _ in NotificationCenter.default.notifications(named: GuidanceService.interruptionNotification) {
                 feedback.stop()
+            }
+        }
+    }
+
+    private func openSettings() { showSettings = true }
+}
+
+extension View {
+    /// Settings sits in the navigation bar so it never covers the title or Back button.
+    func settingsToolbar(open: @escaping () -> Void) -> some View {
+        toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Settings", systemImage: "slider.horizontal.3", action: open)
             }
         }
     }

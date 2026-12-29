@@ -69,7 +69,7 @@ struct EmergencyStep: Identifiable {
         EmergencyStep(id: 2, title: String(localized: "Start cooling now"),
                       text: String(localized: "Move the person to a cooler or shaded place, remove outer clothing, wet their skin and fan them. Apply cold wet cloths while help is coming.")),
         EmergencyStep(id: 3, title: String(localized: "Stay with them"),
-                      text: String(localized: "Follow the emergency dispatcher’s instructions. Do not give drinks to someone who is confused, unconscious or unable to swallow safely."))
+                      text: String(localized: "Follow the emergency dispatcher’s instructions. Do not give them anything to drink."))
     ]
     static var spokenText: String {
         steps.map { $0.title + ". " + $0.text }.joined(separator: " ")
@@ -127,13 +127,16 @@ struct LearningSourcesView: View {
     var body: some View {
         Surface {
             Label("Sources & context", systemImage: "text.book.closed").font(.headline)
-            Text("Content checked against these public-health sources on 7 December 2026. Learning text is available offline; source websites require internet.")
+            Text("Content checked against these public-health sources on 29 December 2026. Learning text is available offline; source websites require internet.")
                 .font(.footnote).foregroundStyle(.secondary)
             if let url = URL(string: "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html") {
                 Link("CDC / NIOSH · Heat-related illnesses", destination: url)
             }
             if let url = URL(string: "https://www.osha.gov/heat-exposure/water-rest-shade") {
                 Link("OSHA · Water, rest and shade", destination: url)
+            }
+            if let url = URL(string: "https://www.cdc.gov/extreme-heat/media/pdf/Heat_Related_Illness.pdf") {
+                Link("CDC · What to look for and what to do", destination: url)
             }
             Text("Educational information, not a diagnosis or individual clearance to work.")
                 .font(.footnote).foregroundStyle(.secondary)

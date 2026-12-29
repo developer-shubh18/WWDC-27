@@ -18,7 +18,14 @@ final class HeatSignalUITests: XCTestCase {
     /// Tapping the middle of a Form row misses the switch nested at its trailing edge.
     @MainActor
     private func flip(_ toggle: XCUIElement) {
+        let before = toggle.value as? String ?? ""
+        let changed = NSPredicate(format: "value != %@", before)
         toggle.switches.firstMatch.tap()
+        // A busy simulator can drop a tap, so try once more before failing.
+        if XCTWaiter().wait(for: [expectation(for: changed, evaluatedWith: toggle)], timeout: 3) != .completed {
+            toggle.switches.firstMatch.tap()
+        }
+        XCTAssertNotEqual(toggle.value as? String, before)
     }
 
     /// Confirmation dialogs can appear as popovers, which have no Cancel button
@@ -30,6 +37,24 @@ final class HeatSignalUITests: XCTestCase {
         // Stay at the screen edge so the popover itself is never hit.
         outside.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
         XCTAssertTrue(outside.waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testBackButtonIsReachableFromJobIntro() throws {
+        let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
+        app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
+        app.launch()
+        XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
+        app.buttons["exploreWorkday"].tap()
+        let rider = app.buttons.containing(.staticText, identifier: "Delivery rider").firstMatch
+        XCTAssertTrue(rider.waitForExistence(timeout: 5))
+        rider.tap()
+        let back = app.navigationBars["Delivery rider"].buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        XCTAssertTrue(back.isHittable)
+        // A bar drawn over the button would take this tap instead.
+        back.tap()
+        XCTAssertTrue(app.navigationBars["Heat Signal"].waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -126,6 +151,8 @@ final class HeatSignalUITests: XCTestCase {
         XCTAssertTrue(work.exists)
         app.buttons["Close"].tap()
         app.buttons["Discard unsaved shift"].tap()
+        // The tab bar cannot take taps until the shift cover has gone.
+        XCTAssertTrue(app.navigationBars["Practice shift"].waitForNonExistence(timeout: 5))
         app.tabBars.buttons["Progress"].tap()
         XCTAssertTrue(app.staticTexts["Completed shifts"].waitForExistence(timeout: 5))
         app.terminate()

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    let showWelcome: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(GuidanceService.self) private var guidance
     @AppStorage("audioEnabled") private var audioEnabled = false
@@ -32,6 +33,12 @@ struct SettingsView: View {
                 Button("Stop audio") { guidance.stopSpeech() }
                     .disabled(!guidance.isSpeaking)
                 if let message = guidance.audioMessage { Text(message).font(.footnote) }
+            }
+            Section {
+                Button("Show welcome screen") {
+                    dismiss()
+                    showWelcome()
+                }
             }
             Section {
                 Text("Audio uses an English system voice. Voice availability depends on your device. Text is always available. Haptic cues depend on hardware and system settings.")
