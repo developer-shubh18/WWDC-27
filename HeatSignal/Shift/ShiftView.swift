@@ -82,7 +82,8 @@ struct ShiftView: View {
     }
 
     private var header: some View {
-        SkyBackdrop(minute: run.minute, exposure: run.exposure, scenario: run.story.scenario)
+        SkyScene(minute: Double(run.minute), exposure: run.exposure, scenario: run.story.scenario)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 1.6), value: run.minute)
             .frame(height: dynamicTypeSize.isAccessibilitySize ? 60 : 170)
             .overlay(alignment: .bottomLeading) {
                 if !dynamicTypeSize.isAccessibilitySize { clock.padding(12) }

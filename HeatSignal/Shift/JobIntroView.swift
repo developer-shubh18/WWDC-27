@@ -25,7 +25,7 @@ struct JobIntroView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                SkyBackdrop(minute: 0, exposure: 0, scenario: story.scenario)
+                SkyScene(minute: 0, exposure: ExposureModel.start(configuration), scenario: story.scenario, isPaused: showShift)
                     .frame(height: 200)
                     .clipShape(RoundedRectangle(cornerRadius: 28))
                 Text(story.intro)

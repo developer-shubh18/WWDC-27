@@ -115,23 +115,10 @@ struct LandingView: View {
 
 struct LandingArtwork: View {
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 32)
-                .fill(HeatStyle.accent.opacity(0.1))
-            Circle().fill(Color.orange.opacity(0.25))
-                .frame(width: 140, height: 140)
-                .offset(x: 65, y: -30)
-            Image(systemName: "sun.max.fill")
-                .font(.system(size: 58)).foregroundStyle(.orange)
-                .offset(x: 65, y: -30)
-            Image(systemName: "bicycle")
-                .font(.system(size: 112, weight: .light))
-                .foregroundStyle(HeatStyle.accent)
-                .offset(x: -24, y: 32)
-        }
-        .frame(height: 240)
-        .clipped()
-        .accessibilityHidden(true)
+        // Early afternoon, once the day has turned dangerous.
+        SkyScene(minute: 200, exposure: 72, scenario: .delivery)
+            .frame(height: 240)
+            .clipShape(RoundedRectangle(cornerRadius: 32))
     }
 }
 

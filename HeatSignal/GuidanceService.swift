@@ -41,12 +41,6 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
         isSpeaking = true
     }
 
-    func announce(category: ExposureCategory, text: String) {
-        // Speech uses a system-managed session; haptics stay independent.
-        speak(text)
-        play(category: category)
-    }
-
     /// Repeating a cue for an unchanged category would only be noise.
     func playChange(from old: ExposureCategory, to new: ExposureCategory) {
         if old != new { play(category: new) }
