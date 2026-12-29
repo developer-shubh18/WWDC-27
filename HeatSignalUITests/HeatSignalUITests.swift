@@ -15,6 +15,23 @@ final class HeatSignalUITests: XCTestCase {
         XCTAssertTrue(element.isHittable)
     }
 
+    /// Tapping the middle of a Form row misses the switch nested at its trailing edge.
+    @MainActor
+    private func flip(_ toggle: XCUIElement) {
+        toggle.switches.firstMatch.tap()
+    }
+
+    /// Confirmation dialogs can appear as popovers, which have no Cancel button
+    /// and are cancelled by tapping outside them.
+    @MainActor
+    private func cancelDialog(in app: XCUIApplication) {
+        let outside = app.otherElements["PopoverDismissRegion"].firstMatch
+        XCTAssertTrue(outside.waitForExistence(timeout: 5))
+        // Stay at the screen edge so the popover itself is never hit.
+        outside.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
+        XCTAssertTrue(outside.waitForNonExistence(timeout: 5))
+    }
+
     @MainActor
     func testLearningRemainsAvailableWhenHistoryCannotOpen() throws {
         let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
@@ -63,14 +80,14 @@ final class HeatSignalUITests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         let wasEnabled = toggle.value as? String == "1"
         defer {
-            if (toggle.value as? String == "1") != wasEnabled { toggle.tap() }
+            if (toggle.value as? String == "1") != wasEnabled { flip(toggle) }
         }
-        if wasEnabled { toggle.tap() }
+        if wasEnabled { flip(toggle) }
         XCTAssertFalse(app.buttons["hapticSample2"].isEnabled)
         app.buttons["Done"].tap()
         app.buttons["Settings"].tap()
         XCTAssertEqual(toggle.value as? String, "0")
-        toggle.tap()
+        flip(toggle)
         for index in 1...4 {
             let sample = app.buttons["hapticSample\(index)"]
             if !sample.isHittable { app.swipeUp() }
@@ -105,7 +122,7 @@ final class HeatSignalUITests: XCTestCase {
         replay.tap()
         XCTAssertTrue(work.waitForExistence(timeout: 5))
         app.buttons["Close"].tap()
-        app.buttons["Cancel"].tap()
+        cancelDialog(in: app)
         XCTAssertTrue(work.exists)
         app.buttons["Close"].tap()
         app.buttons["Discard unsaved shift"].tap()
@@ -128,7 +145,7 @@ final class HeatSignalUITests: XCTestCase {
         let delete = app.buttons["Delete all history"]
         reveal(delete, in: app)
         delete.tap()
-        app.buttons["Cancel"].tap()
+        cancelDialog(in: app)
         XCTAssertTrue(app.staticTexts["Completed shifts"].exists)
         delete.tap()
         app.buttons["Delete history"].tap()
