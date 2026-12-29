@@ -21,7 +21,9 @@ struct EndingView: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("endingTitle")
                     .accessibilityFocused(focus)
-                Text(EndingCopy.message(ending: run.ending, reachedHigh: run.reachedHigh))
+                    // Read first, so the day's work comes next, not before.
+                    .accessibilitySortPriority(1)
+                Text(EndingCopy.message(ending: run.ending, highAt: run.firstHighMinute))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Surface {

@@ -31,7 +31,11 @@ final class ShiftRun {
     var exposure: Double { events.last?.score ?? 0 }
     var category: ExposureCategory { ExposureCategory(score: exposure) }
     var work: Int { events.compactMap(\.work).reduce(0, +) }
-    var reachedHigh: Bool { events.contains { $0.category == .high } }
+    var firstHighMinute: Int? { events.first { $0.category == .high }?.minute }
+    /// Someone who stopped for care is never pulled out of it to help.
+    var emergencyOpening: String {
+        ending == .stopped ? String(localized: "A few days later. \(story.emergencyOpening)") : story.emergencyOpening
+    }
     /// The situation on screen. During an outcome it is the one just answered.
     private(set) var situation: Situation
 

@@ -66,53 +66,7 @@
     "%lld%% humidity" : {
 
     },
-    "A day with breaks would have finished %lld fewer %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A day with breaks would have finished %1$lld fewer %2$@."
-          }
-        }
-      }
-    },
-    "A day with breaks would have finished %lld more %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A day with breaks would have finished %1$lld more %2$@."
-          }
-        }
-      }
-    },
-    "A day with breaks would have finished just as much." : {
-
-    },
-    "A day without breaks would have finished %lld fewer %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A day without breaks would have finished %1$lld fewer %2$@."
-          }
-        }
-      }
-    },
-    "A day without breaks would have finished %lld more %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "A day without breaks would have finished %1$lld more %2$@."
-          }
-        }
-      }
-    },
-    "A day without breaks would have finished just as much." : {
-
-    },
-    "A few days later." : {
+    "A few days later. %@" : {
 
     },
     "A few things worth knowing." : {
@@ -154,7 +108,7 @@
     "Another rider takes it, and earns it." : {
 
     },
-    "As heat stress rises, breaks should get longer and more frequent." : {
+    "As heat rises, take longer breaks more often." : {
 
     },
     "Ask to build up gradually" : {
@@ -163,13 +117,16 @@
     "Ask to finish in the morning" : {
 
     },
-    "At the next stall, Meena is slurring and giving odd answers. Meena doesn't know where you are." : {
+    "At the next stall, Meena slurs, gives odd answers and doesn't know where you are." : {
 
     },
-    "At the pickup point, Arjun is slurring and giving odd answers. Arjun doesn't know where you are." : {
+    "At the pickup point, Arjun slurs, gives odd answers and doesn't know where you are." : {
 
     },
     "Audio uses an English system voice. Voice availability depends on your device. Text is always available. Haptic cues depend on hardware and system settings." : {
+
+    },
+    "Break time, but the crew works on. You are lifting in a thick vest." : {
 
     },
     "Breaks should last long enough to recover from the heat." : {
@@ -188,7 +145,7 @@
         }
       }
     },
-    "By the truck, Daniel is slurring and giving odd answers. Daniel doesn't know where you are." : {
+    "By the truck, Daniel slurs, gives odd answers and doesn't know where you are." : {
 
     },
     "Call emergency services" : {
@@ -239,7 +196,7 @@
     "Cool off, then carry on" : {
 
     },
-    "Cool them down in the shade" : {
+    "Cool them in the shade" : {
 
     },
     "Cooling can't wait. Start before help arrives." : {
@@ -251,7 +208,7 @@
     "Custom haptics aren’t available. Follow the on-screen guidance." : {
 
     },
-    "Customers from the first minute. The sun never moves off you." : {
+    "Customers come at once, but the sun never leaves you." : {
 
     },
     "Day" : {
@@ -332,6 +289,9 @@
     "Fill up and wet a towel" : {
 
     },
+    "First day back after two weeks away, and the boss gives you a full load." : {
+
+    },
     "Follow the emergency dispatcher’s instructions. Do not give them anything to drink." : {
 
     },
@@ -342,9 +302,6 @@
 
     },
     "Give them a drink" : {
-
-    },
-    "Go and find someone else" : {
 
     },
     "Go later, with a shaded stop" : {
@@ -362,7 +319,7 @@
     "Headache, nausea, dizziness, weakness and heavy sweating can be signs of heat exhaustion. Stop work, move to a cool place and seek medical evaluation. Have someone stay with you." : {
 
     },
-    "Headache, nausea, dizziness, weakness, heavy sweating: stop, cool down and get medical care. Confusion or slurred speech: call for emergency help." : {
+    "Headache, nausea, dizziness, weakness, heavy sweating: stop, cool down and get medical care. Confusion, slurred speech or collapse: call for emergency help." : {
 
     },
     "Hear a sample" : {
@@ -446,12 +403,6 @@
     "It arrives late, and the customer grumbles." : {
 
     },
-    "It is break time, but the crew works on. You are lifting in a thick vest." : {
-
-    },
-    "It is your first day back after two weeks away. The boss gives you a full load." : {
-
-    },
     "Keep checking on yourself and each other." : {
 
     },
@@ -467,10 +418,13 @@
     "Leave this shift?" : {
 
     },
+    "Leave to find help" : {
+
+    },
     "Let Meena cover while you cool off" : {
 
     },
-    "Let them lie down for a while" : {
+    "Let them lie down" : {
 
     },
     "Light" : {
@@ -479,7 +433,7 @@
     "Limit time in the heat, and recover somewhere cool." : {
 
     },
-    "Live a hot working day, and practice the decisions that keep people safe." : {
+    "Live a hot working day. Practice the choices that keep people safe." : {
 
     },
     "load" : {
@@ -518,7 +472,7 @@
     "More sun calls for shorter work and longer rest." : {
 
     },
-    "Most heat-related deaths at work happen in the first week on the job." : {
+    "Most heat-related deaths at work happen in the first week." : {
 
     },
     "Move the person to a cooler or shaded place, remove outer clothing, wet their skin and fan them. Apply cold wet cloths while help is coming." : {
@@ -650,7 +604,10 @@
     "Settings" : {
 
     },
-    "Sharing a heavy job is one way to reduce heat stress." : {
+    "Shaded side" : {
+
+    },
+    "Sharing heavy work helps reduce heat stress." : {
 
     },
     "Shift begins" : {
@@ -714,9 +671,6 @@
     "Step %lld" : {
 
     },
-    "Stock is left, and the school crowd is coming. There is no shade here now." : {
-
-    },
     "Stop audio" : {
 
     },
@@ -738,6 +692,9 @@
     "Strenuous" : {
 
     },
+    "Sunny gate" : {
+
+    },
     "Take a break when the heat feels uncomfortable." : {
 
     },
@@ -756,12 +713,6 @@
     "Take the full load" : {
 
     },
-    "Take the shaded side" : {
-
-    },
-    "Take the sunny gate" : {
-
-    },
     "The app pings: three deliveries in an hour earns a bonus. It is the hottest stretch of the day." : {
 
     },
@@ -772,6 +723,15 @@
 
     },
     "The boss sighs, then agrees." : {
+
+    },
+    "The breaks would have cost %@." : {
+
+    },
+    "The breaks would have cost nothing." : {
+
+    },
+    "The breaks would have gained %@." : {
 
     },
     "The day is done." : {
@@ -792,10 +752,13 @@
     "The rest goes unsold. You find somewhere cool." : {
 
     },
-    "The truck arrives late. Everyone wants it empty before going home." : {
+    "The school crowd is coming, but there is no shade here now." : {
 
     },
     "The truck is empty, and you never stopped." : {
+
+    },
+    "The truck is late, and everyone wants to go home." : {
 
     },
     "These are signs of heat exhaustion. Stop, cool down and get medical care." : {
@@ -813,7 +776,7 @@
     "This shift has not been saved. Leaving removes it." : {
 
     },
-    "Those were signs of heat exhaustion. In real life, that is the moment to stop and get medical care." : {
+    "Those were signs of heat exhaustion. In real life, stop and get medical care." : {
 
     },
     "Three quick orders. The bottle is nearly empty." : {
@@ -888,13 +851,13 @@
     "Work straight through" : {
 
     },
-    "Yes. Confusion and slurred speech in the heat need emergency help at once." : {
+    "Yes. Confusion and slurred speech need emergency help at once." : {
 
     },
-    "Yes. Someone with heat illness should never be left alone." : {
+    "Yes. Never leave someone with heat illness alone." : {
 
     },
-    "Yes. Take off outer clothing, put cold wet cloths on their skin, and fan them." : {
+    "Yes. Take off outer clothing, use cold wet cloths, and fan them." : {
 
     },
     "You deliver by bike. Every order counts, and today will be hot." : {
@@ -909,7 +872,7 @@
     "You keep up a steady pace." : {
 
     },
-    "You keep up with the crew, but it is hard going." : {
+    "You keep up, but it is hard going." : {
 
     },
     "You miss one order, but leave with a full bottle." : {
@@ -927,7 +890,7 @@
     "You rest somewhere cool, and someone stays with you." : {
 
     },
-    "You sell nearly all of it, squinting into the sun." : {
+    "You sell nearly everything, squinting into the sun." : {
 
     },
     "You sit somewhere cool for a while, then start again." : {
@@ -939,36 +902,45 @@
     "You worked through the warning signs." : {
 
     },
+    "Your careful choices cost %@." : {
+
+    },
+    "Your careful choices cost nothing." : {
+
+    },
+    "Your careful choices gained %@." : {
+
+    },
     "Your choices" : {
 
     },
     "Your day" : {
 
     },
-    "Your day peaked at %@. Illustrative, not a clinical measurement." : {
+    "Your day peaked at %@." : {
 
     },
-    "Your day peaked at %@. With breaks, it peaked at %@. Illustrative, not a clinical measurement." : {
+    "Your day peaked at %@. With breaks, it peaked at %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Your day peaked at %1$@. With breaks, it peaked at %2$@. Illustrative, not a clinical measurement."
+            "value" : "Your day peaked at %1$@. With breaks, it peaked at %2$@."
           }
         }
       }
     },
-    "Your day peaked at %@. Without breaks, it peaked at %@. Illustrative, not a clinical measurement." : {
+    "Your day peaked at %@. Without breaks, it peaked at %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Your day peaked at %1$@. Without breaks, it peaked at %2$@. Illustrative, not a clinical measurement."
+            "value" : "Your day peaked at %1$@. Without breaks, it peaked at %2$@."
           }
         }
       }
     },
-    "Your exposure reached High before the day was over." : {
+    "Your exposure reached High at %@." : {
 
     },
     "Your exposure stayed below High all day." : {

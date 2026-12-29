@@ -17,21 +17,78 @@ private final class RecordingRepository: SessionPersisting {
     }
 }
 
+/// A clock the test moves by hand.
+@MainActor
+private final class HandClock {
+    private(set) var now = ContinuousClock.now
+    func wait(_ duration: Duration) { now += duration }
+}
+
 @MainActor
 struct ShiftSessionTests {
+    private let clock = HandClock()
+
     private func session(_ repository: RecordingRepository) -> ShiftSession {
-        ShiftSession(story: .rider, configuration: Story.rider.conditions, repository: repository)
+        let clock = clock
+        return ShiftSession(story: .rider, configuration: Story.rider.conditions, repository: repository) { clock.now }
+    }
+
+    @Test func aSecondTapCannotSkipAnOutcomeOrChooseUnread() {
+        let session = session(RecordingRepository())
+        session.choose(session.run.situation.choices[0])
+        clock.wait(.milliseconds(250))
+        session.proceed()
+        #expect(session.run.phase == .outcome)
+        clock.wait(.seconds(1))
+        session.proceed()
+        #expect(session.run.phase == .situation)
+        clock.wait(.milliseconds(250))
+        session.choose(session.run.situation.choices[0])
+        #expect(session.run.phase == .situation)
+        #expect(session.run.events.count == 2)
+        clock.wait(.seconds(1))
+        session.choose(session.run.situation.choices[0])
+        #expect(session.run.events.count == 3)
+    }
+
+    @Test func aSecondTapCannotSkipAnEmergencyReply() throws {
+        let session = session(RecordingRepository())
+        while session.run.phase != .emergency(0) {
+            if session.run.phase == .situation { session.choose(session.run.situation.choices[0]) } else { session.proceed() }
+            clock.wait(.seconds(1))
+        }
+        let right = try #require(session.run.story.emergency[0].choices.first { $0.isRight })
+        session.answer(right)
+        clock.wait(.milliseconds(250))
+        session.proceed()
+        #expect(session.run.phase == .emergency(0))
+        #expect(session.run.emergencyReply == right.reply)
+    }
+
+    @Test func aSecondTapOnReplayDoesNotChoose() {
+        let session = session(RecordingRepository())
+        playToEnding(session)
+        #expect(session.restart())
+        clock.wait(.milliseconds(250))
+        session.choose(session.run.situation.choices[0])
+        #expect(session.run.phase == .situation)
+        #expect(session.run.events.count == 1)
     }
 
     private func playToEnding(_ session: ShiftSession) {
         var steps = 0
         while session.run.phase != .ending && steps < 50 {
             steps += 1
-            if session.run.phase == .situation { session.run.choose(session.run.situation.choices[0]) }
+            if session.run.phase == .situation { session.choose(session.run.situation.choices[0]) }
+            clock.wait(.seconds(1))
             if case .emergency(let step) = session.run.phase {
-                for choice in session.run.story.emergency[step].choices { session.run.answer(choice) }
+                for choice in session.run.story.emergency[step].choices {
+                    session.answer(choice)
+                    clock.wait(.seconds(1))
+                }
             }
             session.proceed()
+            clock.wait(.seconds(1))
         }
     }
 
@@ -71,7 +128,7 @@ struct ShiftSessionTests {
 
     @Test func unfinishedShiftNeedsAnExplicitDiscard() {
         let session = session(RecordingRepository())
-        session.run.choose(session.run.situation.choices[0])
+        session.choose(session.run.situation.choices[0])
         #expect(!session.canLeaveWithoutDiscard)
         #expect(!session.restart())
         #expect(session.restart(discardUnsaved: true))

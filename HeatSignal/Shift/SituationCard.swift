@@ -35,6 +35,8 @@ struct OutcomeCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("outcomeText")
                 .accessibilityFocused(focus)
+                // Read first, so the new exposure and work come next, not before.
+                .accessibilitySortPriority(1)
             Label(choice.work == 0 ? String(localized: "No work gained") : "+" + run.story.unit.count(choice.work),
                   systemImage: choice.work == 0 ? "minus.circle" : "plus.circle")
                 .font(.subheadline)
@@ -79,7 +81,7 @@ struct HealthLineView: View {
         Label {
             VStack(alignment: .leading, spacing: 4) {
                 Text(line.text)
-                Text(line.source.title).font(.caption).foregroundStyle(.secondary)
+                Text(line.source.agency).font(.caption).foregroundStyle(.secondary)
             }
         } icon: {
             Image(systemName: "cross.case").foregroundStyle(HeatStyle.accent)

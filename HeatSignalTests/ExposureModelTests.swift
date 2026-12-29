@@ -68,16 +68,48 @@ struct ExposureModelTests {
         }
     }
 
+    /// Every adjustable day against the same day made harsher in one way.
+    @Test func harsherNeverLowersExposureAnywhere() {
+        var failures = 0
+        for condition in everyCondition {
+            for harsher in harsherVersions(of: condition) {
+                if ExposureModel.start(harsher) < ExposureModel.start(condition) { failures += 1 }
+                for exposure in stride(from: 0.0, through: 100, by: 25) {
+                    for (from, to) in Self.stretches {
+                        for kind in ChoiceKind.allCases {
+                            let base = ExposureModel.next(exposure, kind: kind, from: from, to: to, conditions: condition)
+                            let other = ExposureModel.next(exposure, kind: kind, from: from, to: to, conditions: harsher)
+                            if other < base || !(0...100).contains(other) { failures += 1 }
+                        }
+                    }
+                }
+            }
+        }
+        #expect(failures == 0)
+    }
+
+    private func harsherVersions(of day: ScenarioConfiguration) -> [ScenarioConfiguration] {
+        func change(_ edit: (inout ScenarioConfiguration) -> Void) -> ScenarioConfiguration {
+            var copy = day
+            edit(&copy)
+            return copy
+        }
+        let harder: ActivityLevel = day.activity == .light ? .moderate : .strenuous
+        return [change { $0.temperatureCelsius = min(44, $0.temperatureCelsius + 1) },
+                change { $0.humidityPercentage = min(90, $0.humidityPercentage + 5) },
+                change { $0.directSun = true }, change { $0.protectiveClothing = true }, change { $0.activity = harder }]
+    }
+
     @Test func nobodyIsHighBeforePeakChoice() {
         let worst = everyCondition.map { day([.push], $0)[1] }.max() ?? 100
         #expect(worst < 65)
     }
 
-    @Test(arguments: [(38.0, 50.0, false, ActivityLevel.moderate), (36, 65, false, .light), (37, 45, true, .strenuous)])
-    func defaultsReachHighOnlyWhenPushing(peak: Double, humidity: Double, clothing: Bool, activity: ActivityLevel) {
-        let condition = conditions(peak, humidity, clothing: clothing, activity: activity)
-        #expect(day([.push, .push], condition)[2] >= 65)
-        #expect(day([.breaks, .breaks, .breaks, .breaks], condition).allSatisfy { $0 < 65 })
+    @Test func defaultsReachHighOnlyWhenPushing() {
+        for story in StoryLibrary.allWritten {
+            #expect(day([.push, .push], story.conditions)[2] >= 65, "\(story.scenario)")
+            #expect(day([.breaks, .breaks, .breaks, .breaks], story.conditions).allSatisfy { $0 < 65 }, "\(story.scenario)")
+        }
     }
 
     @Test func riderNumbersArePinned() {

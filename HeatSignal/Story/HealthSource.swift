@@ -17,6 +17,15 @@ nonisolated enum HealthSource: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Short enough to sit under every health line. Learn lists the full titles.
+    var agency: String {
+        switch self {
+        case .illnesses, .recommendations: "CDC / NIOSH"
+        case .waterRestShade, .firstAid, .newWorkers: "OSHA"
+        case .heatIllnessSheet: "CDC"
+        }
+    }
+
     var url: URL {
         switch self {
         case .illnesses: Self.page("https://www.cdc.gov/niosh/heat-stress/about/illnesses.html")

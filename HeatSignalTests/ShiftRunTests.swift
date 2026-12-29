@@ -39,9 +39,8 @@ struct ShiftRunTests {
     }
 
     @Test func everyPathEndsWithFiveEvents() throws {
-        var finished = 0
-        func explore(_ picks: [Int]) throws {
-            let run = rider()
+        func explore(_ story: Story, _ picks: [Int]) throws -> Int {
+            let run = ShiftRun(story: story, configuration: story.conditions)
             for pick in picks {
                 #expect(run.choose(run.situation.choices[pick]))
                 run.proceed()
@@ -52,13 +51,14 @@ struct ShiftRunTests {
                 try finishEmergency(run)
                 #expect(run.phase == .ending)
                 #expect(run.events.map(\.minute) == [0, 150, 240, 300, 345])
-                finished += 1
-                return
+                return 1
             }
-            for next in run.situation.choices.indices { try explore(picks + [next]) }
+            if run.category == .high && run.minute >= 240 {
+                #expect(run.situation.choices.map(\.kind) == [.stop, .push], "\(story.scenario) \(picks)")
+            }
+            return try run.situation.choices.indices.reduce(0) { try $0 + explore(story, picks + [$1]) }
         }
-        try explore([])
-        #expect(finished > 20)
+        for story in StoryLibrary.allWritten { #expect(try explore(story, []) > 20) }
     }
 
     @Test func pushingTwiceShowsWarningSignsAtTwo() throws {

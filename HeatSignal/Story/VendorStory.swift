@@ -17,10 +17,10 @@ extension Story {
                 id: "vendor-start", minute: 0,
                 text: String(localized: "Two pitches are free: the sunny gate, or the shaded side street."),
                 choices: [
-                    Choice(id: "vendor-start-sun", title: String(localized: "Take the sunny gate"), kind: .push, work: 3,
-                           outcome: String(localized: "Customers from the first minute. The sun never moves off you."),
+                    Choice(id: "vendor-start-sun", title: String(localized: "Sunny gate"), kind: .push, work: 3,
+                           outcome: String(localized: "Customers come at once, but the sun never leaves you."),
                            why: HealthLine(text: String(localized: "More sun calls for shorter work and longer rest."), source: .recommendations)),
-                    Choice(id: "vendor-start-shade", title: String(localized: "Take the shaded side"), kind: .breaks, work: 2,
+                    Choice(id: "vendor-start-shade", title: String(localized: "Shaded side"), kind: .breaks, work: 2,
                            outcome: String(localized: "Fewer people pass, but the shade lasts all morning."),
                            why: HealthLine(text: String(localized: "Resting in shade helps you recover faster."), source: .waterRestShade))
                 ]),
@@ -42,19 +42,19 @@ extension Story {
             checkElevated: SharedScenes.uncomfortable(id: "vendor-check-elevated", pushWork: 2, waterWork: 2, breakWork: 1),
             last: Situation(
                 id: "vendor-last", minute: 300,
-                text: String(localized: "Stock is left, and the school crowd is coming. There is no shade here now."),
+                text: String(localized: "The school crowd is coming, but there is no shade here now."),
                 choices: [
                     Choice(id: "vendor-last-stay", title: String(localized: "Stay in the sun"), kind: .push, work: 3,
-                           outcome: String(localized: "You sell nearly all of it, squinting into the sun."),
+                           outcome: String(localized: "You sell nearly everything, squinting into the sun."),
                            why: HealthLine(text: String(localized: "Heat, sun and heavy work each call for more rest."), source: .recommendations)),
                     Choice(id: "vendor-last-move", title: String(localized: "Move to shade, sell less"), kind: .breaks, work: 2,
                            outcome: String(localized: "Fewer children find you, but you are out of the sun."),
-                           why: HealthLine(text: String(localized: "As heat stress rises, breaks should get longer and more frequent."), source: .waterRestShade)),
+                           why: HealthLine(text: String(localized: "As heat rises, take longer breaks more often."), source: .waterRestShade)),
                     Choice(id: "vendor-last-pack", title: String(localized: "Pack up"), kind: .stop, work: 0,
                            outcome: String(localized: "The rest goes unsold. You find somewhere cool."),
                            why: HealthLine(text: String(localized: "Limit time in the heat, and recover somewhere cool."), source: .recommendations))
                 ]),
-            emergencyOpening: String(localized: "At the next stall, Meena is slurring and giving odd answers. Meena doesn't know where you are.")
+            emergencyOpening: String(localized: "At the next stall, Meena slurs, gives odd answers and doesn't know where you are.")
         )
     }
 }

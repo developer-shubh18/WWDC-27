@@ -36,6 +36,9 @@ struct ShiftView: View {
             .frame(maxWidth: .infinity)
         }
         .scrollPosition($scroll)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if case .emergency = run.phase { EmergencyNotice() }
+        }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(run.story.scenario.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -48,7 +51,7 @@ struct ShiftView: View {
         .interactiveDismissDisabled(!session.canLeaveWithoutDiscard)
         .onAppear {
             guidance.play(category: run.category)
-            guidance.speak(spokenText)
+            guidance.speak(run.spokenText)
         }
         .onChange(of: run.phase) { old, new in phaseChanged(from: old, to: new) }
         .onDisappear { guidance.stop() }
@@ -105,7 +108,7 @@ struct ShiftView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 audioEnabled.toggle()
-                if audioEnabled { guidance.speak(spokenText) } else { guidance.stopSpeech() }
+                if audioEnabled { guidance.speak(run.spokenText) } else { guidance.stopSpeech() }
             } label: {
                 Label("Spoken guidance", systemImage: audioEnabled ? "speaker.wave.2.fill" : "speaker.slash")
             }
@@ -113,36 +116,19 @@ struct ShiftView: View {
         }
     }
 
-    private var spokenText: String {
-        switch run.phase {
-        case .situation:
-            ([run.situation.text] + run.situation.choices.map(\.title)).joined(separator: " ")
-        case .outcome:
-            run.events.last?.explanation ?? ""
-        case .coolingDown:
-            run.events.last?.explanation ?? ""
-        case .emergency(let step):
-            ((step == 0 ? [run.story.emergencyOpening] : []) + [run.story.emergency[step].question]
-                + run.story.emergency[step].choices.map(\.title)).joined(separator: " ")
-        case .ending:
-            EndingCopy.title(ending: run.ending) + " " + EndingCopy.message(ending: run.ending, reachedHigh: run.reachedHigh)
-        }
-    }
-
     private func choose(_ choice: Choice) {
         let before = run.category
-        guard run.choose(choice) else { return }
+        guard session.choose(choice) else { return }
         guidance.playChange(from: before, to: run.category)
     }
 
     private func answer(_ choice: EmergencyChoice) {
-        run.answer(choice)
-        if let reply = run.emergencyReply { guidance.speak(reply.text) }
+        if session.answer(choice) { guidance.speak(choice.reply.text) }
     }
 
     private func phaseChanged(from old: ShiftRun.Phase, to new: ShiftRun.Phase) {
         if new == .emergency(0) { guidance.play(category: .high, emergency: true) }
-        guidance.speak(spokenText)
+        guidance.speak(run.spokenText)
         if reduceMotion {
             scroll.scrollTo(edge: .top)
         } else {

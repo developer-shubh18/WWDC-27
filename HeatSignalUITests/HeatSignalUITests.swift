@@ -9,10 +9,18 @@ final class HeatSignalUITests: XCTestCase {
     @MainActor
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<8 {
-            if element.isHittable { return }
+            if isClear(element, in: app) { return }
             app.swipeUp()
         }
-        XCTAssertTrue(element.isHittable)
+        XCTAssertTrue(isClear(element, in: app))
+    }
+
+    /// XCTest calls a button hittable even when the pinned emergency notice covers it.
+    @MainActor
+    private func isClear(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.isHittable else { return false }
+        let notice = app.staticTexts["emergencyNotice"]
+        return !notice.exists || element.frame.midY < notice.frame.minY - 12
     }
 
     /// Tapping the middle of a Form row misses the switch nested at its trailing edge.
@@ -101,7 +109,8 @@ final class HeatSignalUITests: XCTestCase {
         press("continueShift", in: app)
         XCTAssertTrue(app.staticTexts["Cooling down"].waitForExistence(timeout: 5))
         press("continueShift", in: app)
-        XCTAssertTrue(app.staticTexts["A few days later."].waitForExistence(timeout: 5))
+        let opening = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "A few days later. ")).firstMatch
+        XCTAssertTrue(opening.waitForExistence(timeout: 5))
         press("emergency-first-drink", in: app)
         XCTAssertTrue(app.buttons["emergency-first-call"].exists)
         XCTAssertFalse(app.buttons["continueShift"].exists)
@@ -179,6 +188,8 @@ final class HeatSignalUITests: XCTestCase {
         try audit(app)
         for answer in ["first-call", "now-cool", "then-stay"] {
             press("emergency-\(answer)", in: app)
+            // Reaching the answers scrolls the page. The advice to call for help must not scroll away.
+            XCTAssertTrue(app.staticTexts["emergencyNotice"].isHittable, answer)
             press("continueShift", in: app)
         }
         XCTAssertTrue(app.staticTexts["endingTitle"].waitForExistence(timeout: 5))

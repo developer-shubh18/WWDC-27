@@ -12,16 +12,45 @@ final class ShiftSession {
     private(set) var runID = UUID()
     private(set) var saveState = SaveState.notSaved
     @ObservationIgnored private let repository: any SessionPersisting
+    @ObservationIgnored private let now: () -> ContinuousClock.Instant
+    @ObservationIgnored private var changedAt: ContinuousClock.Instant?
+    /// A tap this soon after the screen changed was meant for the screen before.
+    private static let settleTime = Duration.milliseconds(500)
 
     var canLeaveWithoutDiscard: Bool { saveState == .saved }
 
-    init(story: Story, configuration: ScenarioConfiguration, repository: any SessionPersisting) {
+    init(story: Story, configuration: ScenarioConfiguration, repository: any SessionPersisting,
+         now: @escaping () -> ContinuousClock.Instant = { .now }) {
         run = ShiftRun(story: story, configuration: configuration)
         self.repository = repository
+        self.now = now
+    }
+
+    @discardableResult
+    func choose(_ choice: Choice) -> Bool {
+        guard hasSettled, run.choose(choice) else { return false }
+        changedAt = now()
+        return true
+    }
+
+    /// True when the answer got a reply, right or wrong.
+    @discardableResult
+    func answer(_ choice: EmergencyChoice) -> Bool {
+        guard hasSettled else { return false }
+        run.answer(choice)
+        changedAt = now()
+        return run.emergencyReply == choice.reply
+    }
+
+    private var hasSettled: Bool {
+        guard let changedAt else { return true }
+        return now() - changedAt >= Self.settleTime
     }
 
     func proceed() {
+        guard hasSettled else { return }
         run.proceed()
+        changedAt = now()
         if run.phase == .ending { save() }
     }
 
@@ -42,6 +71,7 @@ final class ShiftSession {
         runID = UUID()
         saveState = .notSaved
         run.restart()
+        changedAt = now()
         return true
     }
 }

@@ -1,9 +1,8 @@
+import Foundation
 import Testing
 @testable import HeatSignal
 
 struct PresentationTests {
-    private func words(_ text: String) -> Int { text.split(whereSeparator: \.isWhitespace).count }
-
     @Test func temperaturesConvert() {
         #expect(TemperatureText.string(celsius: 38, fahrenheit: false) == "38\u{00A0}°C")
         #expect(TemperatureText.string(celsius: 38, fahrenheit: true) == "100\u{00A0}°F")
@@ -11,11 +10,12 @@ struct PresentationTests {
     }
 
     @Test func costWordingIsHonest() {
-        #expect(EndingCopy.cost(.withBreaks, difference: 4, unit: .orders) == "A day with breaks would have finished 4 fewer orders.")
-        #expect(EndingCopy.cost(.withBreaks, difference: 1, unit: .orders) == "A day with breaks would have finished 1 fewer order.")
-        #expect(EndingCopy.cost(.withBreaks, difference: 0, unit: .loads) == "A day with breaks would have finished just as much.")
-        #expect(EndingCopy.cost(.withBreaks, difference: -1, unit: .sales) == "A day with breaks would have finished 1 more sale.")
-        #expect(EndingCopy.cost(.withoutBreaks, difference: -4, unit: .orders) == "A day without breaks would have finished 4 more orders.")
+        #expect(EndingCopy.cost(.withBreaks, difference: 4, unit: .orders) == "The breaks would have cost 4 orders.")
+        #expect(EndingCopy.cost(.withBreaks, difference: 1, unit: .orders) == "The breaks would have cost 1 order.")
+        #expect(EndingCopy.cost(.withBreaks, difference: 0, unit: .loads) == "The breaks would have cost nothing.")
+        #expect(EndingCopy.cost(.withBreaks, difference: -1, unit: .sales) == "The breaks would have gained 1 sale.")
+        #expect(EndingCopy.cost(.withoutBreaks, difference: -4, unit: .orders) == "Your careful choices cost 4 orders.")
+        #expect(EndingCopy.cost(.withoutBreaks, difference: 0, unit: .orders) == "Your careful choices cost nothing.")
     }
 
     /// Stopping cools the player down, so comparing how the days ended would make breaks look worse.
@@ -28,8 +28,8 @@ struct PresentationTests {
         }
         let comparison = DayComparison(story: run.story, configuration: run.configuration, events: run.events)
         let summary = EndingCopy.chartSummary(events: run.events, comparison: comparison)
-        #expect(summary.hasPrefix("Your day peaked at High exposure. With breaks, it peaked at Elevated exposure."))
-        #expect(EndingCopy.chartSummary(events: run.events, comparison: nil).hasPrefix("Your day peaked at High exposure. Illustrative"))
+        #expect(summary == "Your day peaked at High exposure. With breaks, it peaked at Elevated exposure.")
+        #expect(EndingCopy.chartSummary(events: run.events, comparison: nil) == "Your day peaked at High exposure.")
     }
 
     @Test func workCountsReadNaturally() {
@@ -40,47 +40,104 @@ struct PresentationTests {
     }
 
     @Test func carriedOnMessageNamesTheSigns() {
-        let copy = EndingCopy.message(ending: .carriedOn, reachedHigh: true)
+        let copy = EndingCopy.message(ending: .carriedOn, highAt: 240)
         #expect(copy.contains("signs of heat exhaustion"))
         #expect(copy.contains("medical"))
-        #expect(!EndingCopy.message(ending: .finished, reachedHigh: false).contains("signs"))
-        #expect(EndingCopy.message(ending: .finished, reachedHigh: true).contains("High"))
+        #expect(!EndingCopy.message(ending: .finished, highAt: nil).contains("signs"))
     }
 
-    /// Everything read at one situation, with its longest outcome.
-    private func longest(_ situations: [Situation]) -> Int {
-        var most = 0
-        for situation in situations {
-            var count = words(situation.text)
-            var outcome = 0
-            for choice in situation.choices {
-                count += words(choice.title)
-                outcome = max(outcome, words(choice.outcome) + words(choice.why.text))
-            }
-            most = max(most, count + outcome)
+    @MainActor @Test func finishedMessageSaysWhenExposureWasHigh() throws {
+        let run = ShiftRun(story: .rider, configuration: Story.rider.conditions)
+        for kind in [ChoiceKind.breaks, .push, .breaks, .push] {
+            let choice = try #require(run.situation.choices.first { $0.kind == kind })
+            #expect(run.choose(choice))
+            run.proceed()
         }
-        return most
+        #expect(run.ending == .finished)
+        #expect(run.firstHighMinute == 345)
+        let time = StoryClock.time(minute: 345).formatted(date: .omitted, time: .shortened)
+        #expect(EndingCopy.message(ending: .finished, highAt: run.firstHighMinute) == "Your exposure reached High at \(time).")
     }
 
+    @Test func signsCardNamesEveryEmergencySign() {
+        for sign in ["Confusion", "slurred speech", "collapse"] { #expect(EndingCopy.signs.contains(sign), "\(sign)") }
+        #expect(words(EndingCopy.signs) <= 25)
+    }
+
+    /// Someone listening has to hear everything that explains what happens next.
+    @MainActor @Test func spokenGuidanceSaysWhatTheScreenSays() throws {
+        let run = ShiftRun(story: .rider, configuration: Story.rider.conditions)
+        #expect(run.spokenText.hasPrefix(run.situation.text))
+        for id in ["rider-start-ride", "rider-peak-all", "warning-240-stop"] {
+            let choice = try #require(run.situation.choices.first { $0.id == id })
+            #expect(run.choose(choice))
+            #expect(run.spokenText.contains(choice.outcome) && run.spokenText.contains(choice.why.text))
+            #expect(run.spokenText.contains(run.category.title))
+            run.proceed()
+        }
+        #expect(run.phase == .coolingDown)
+        run.proceed()
+        #expect(run.emergencyOpening.hasPrefix("A few days later. "))
+        #expect(run.spokenText.hasPrefix(run.emergencyOpening))
+        for decision in run.story.emergency {
+            #expect(run.spokenText.contains(decision.question))
+            #expect(run.answer(try #require(decision.choices.first { $0.isRight })))
+            run.proceed()
+        }
+        #expect(run.spokenText.contains("6 orders"))
+        #expect(run.spokenText.contains(EndingCopy.title(ending: .stopped)))
+    }
+
+    @MainActor @Test func onlySomeoneWhoStoppedReadsAFewDaysLater() throws {
+        let run = ShiftRun(story: .rider, configuration: Story.rider.conditions)
+        #expect(run.emergencyOpening == Story.rider.emergencyOpening)
+    }
+
+    // MARK: Three minutes of reading
+
+    /// Words with at least one letter or digit, so "/" and "·" do not count.
+    private func words(_ text: String) -> Int {
+        text.split(whereSeparator: \.isWhitespace).filter { $0.contains { $0.isLetter || $0.isNumber } }.count
+    }
+
+    private func words(_ texts: [String]) -> Int { texts.map { words($0) }.reduce(0, +) }
+
+    /// One situation, its longest outcome, and the status line above each.
+    private func longest(_ situations: [Situation], unit: WorkUnit) -> Int {
+        situations.map { situation in
+            let status = words([ExposureCategory.elevated.title, unit.count(9)])
+            let card = words([situation.text] + situation.choices.map(\.title))
+            let outcome = situation.choices.map {
+                words([$0.outcome, "+" + unit.count($0.work), $0.why.text, $0.why.source.agency])
+            }.max() ?? 0
+            return card + outcome + status * 2 + words("10:00 AM · 30 °C")
+        }.max() ?? 0
+    }
+
+    /// Every word on the longest route. Text that comes back unchanged, such as
+    /// "Continue", counts the first time.
     private func routeWords(_ story: Story) -> Int {
-        var total = longest([story.opening]) + longest([story.peak])
-        total += longest([story.checkLower, story.checkElevated, story.situation(at: 240, category: .high)])
-        total += longest([story.last, story.situation(at: 300, category: .high)])
-        total += words(story.intro) + words(story.emergencyOpening)
+        let unit = story.unit
+        var total = words([ScreenCopy.landing, "Explore a workday", "Learn the warning signs", ScreenCopy.jobList])
+        total += words([story.intro, "Up to 38 °C", "50% humidity", "10:00 AM to 3:45 PM", "Start the shift", "Adjust conditions"])
+        total += words(["Illustrative exposure", "Continue", "Close"])
+        total += longest([story.opening], unit: unit) + longest([story.peak], unit: unit)
+        total += longest([story.checkLower, story.checkElevated, story.situation(at: 240, category: .high)], unit: unit)
+        total += longest([story.last, story.situation(at: 300, category: .high)], unit: unit)
+        total += words(["3:45 PM · 37 °C", ScreenCopy.emergencyNotice, "Emergency", story.emergencyOpening])
         for decision in story.emergency {
-            total += words(decision.question)
-            for choice in decision.choices {
-                total += words(choice.title)
-                if choice.isRight { total += words(choice.reply.text) }
-            }
+            total += words([decision.question] + decision.choices.map(\.title))
+            total += words(decision.choices.filter(\.isRight).flatMap { [$0.reply.text, $0.reply.source.agency] })
         }
-        var ending = 0
-        for kind in [ShiftEnding.finished, .stopped, .carriedOn] {
-            ending = max(ending, words(EndingCopy.title(ending: kind)) + words(EndingCopy.message(ending: kind, reachedHigh: true)))
+        let messages = [ShiftEnding.finished, .stopped, .carriedOn].map {
+            words([EndingCopy.title(ending: $0), EndingCopy.message(ending: $0, highAt: 345)])
         }
-        total += ending + words(EndingCopy.signs)
-        total += words(EndingCopy.cost(.withBreaks, difference: 4, unit: story.unit))
-        total += words(ScreenCopy.landing) + words(ScreenCopy.jobList) + words(ScreenCopy.emergencyNotice)
+        total += messages.max() ?? 0
+        let high = [SimulationEvent(minute: 0, score: 80, title: "", explanation: "")]
+        let other = DayComparison(story: story, configuration: story.conditions, events: high)
+        total += words([unit.count(9), "Two versions of one day", "High", "10 AM 12 PM 2 PM", "Your day", "With breaks"])
+        total += words([EndingCopy.chartSummary(events: high, comparison: other), EndingCopy.cost(.withBreaks, difference: 4, unit: unit)])
+        total += words(["Signs to notice", EndingCopy.signs, "Saved to Progress", "Try the day again", "Try another job"])
         return total
     }
 
@@ -88,7 +145,7 @@ struct PresentationTests {
         for story in StoryLibrary.allWritten {
             let total = routeWords(story)
             #expect(total <= 550, "\(story.scenario) reads \(total) words")
-            #expect(total > 300)
+            #expect(total > 400)
         }
     }
 }

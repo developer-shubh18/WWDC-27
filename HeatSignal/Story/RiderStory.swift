@@ -33,7 +33,7 @@ extension Story {
                            why: HealthLine(text: String(localized: "Heat, sun and heavy work each call for more rest."), source: .recommendations)),
                     Choice(id: "rider-peak-one", title: String(localized: "Take one, then rest in shade"), kind: .breaks, work: 1,
                            outcome: String(localized: "One delivered, then ten minutes under a shop awning."),
-                           why: HealthLine(text: String(localized: "As heat stress rises, breaks should get longer and more frequent."), source: .waterRestShade)),
+                           why: HealthLine(text: String(localized: "As heat rises, take longer breaks more often."), source: .waterRestShade)),
                     Choice(id: "rider-peak-skip", title: String(localized: "Skip it"), kind: .stop, work: 0,
                            outcome: String(localized: "The bonus goes to someone else. You cool down."),
                            why: HealthLine(text: String(localized: "The hotter it is, the shorter the work should be."), source: .recommendations))
@@ -54,7 +54,7 @@ extension Story {
                            outcome: String(localized: "Another rider takes it, and earns it."),
                            why: HealthLine(text: String(localized: "Limit time in the heat, and recover somewhere cool."), source: .recommendations))
                 ]),
-            emergencyOpening: String(localized: "At the pickup point, Arjun is slurring and giving odd answers. Arjun doesn't know where you are.")
+            emergencyOpening: String(localized: "At the pickup point, Arjun slurs, gives odd answers and doesn't know where you are.")
         )
     }
 }
