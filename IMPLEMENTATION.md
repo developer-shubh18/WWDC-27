@@ -1,4 +1,49 @@
-# Heat Signal implementation batches
+# Heat Signal implementation notes
+
+## One Shift (December 2026)
+
+One Shift turns the simulation into a written day for each job. The approved [design](docs/superpowers/specs/2026-12-29-one-shift-design.md) and [plan](docs/superpowers/plans/2026-12-29-one-shift.md) hold the reasoning.
+
+### How it fits together
+
+- **`Story`** holds a day's words, choices and work. Every health line must carry its source, or it does not compile.
+- **`ShiftRun`** is the only place that knows the rules of a playthrough: situation, outcome, cooling down, emergency, ending.
+- **`ExposureModel`** turns conditions and choices into the 0–100 teaching number.
+- **`DayComparison`** replays the same day through the same model with breaks. If your day was already careful, it replays it without them.
+- **`ShiftSession`** saves a finished day once, never drops an unsaved one without asking, and ignores taps in the first half second after a screen changes.
+- **`SkyScene`** draws the day. It is decoration, so it is hidden from VoiceOver.
+
+### Rules the tests hold
+
+- Safer choices never lead to more exposure than riskier ones, at any adjustable heat and humidity.
+- With warning signs, the only choices are to stop and get checked, or to carry on.
+- Nobody is told to give a drink to someone who may have heat stroke.
+- The longest route through any day is at most 550 words, counting everything on screen. That is about two and a half minutes of reading, plus time to choose. All three days sit within two words of the limit, so when you rewrite a story, add words in one place only if you cut them in another.
+- A shift saved by the first version still opens with nothing lost.
+
+### History
+
+`HistorySchemaV2` adds the story version, the ending, and each choice's ID and work. All are optional, so version 1 data migrates without changes. Never edit `HistorySchemaV1`. If you change a story's choices, work or conditions, or any weight in `ExposureModel`, raise the `version` of every story it affects: older shifts then show their own chart without a comparison that no longer applies.
+
+### Checked
+
+In the iOS Simulator, on 30 December 2026:
+
+- iPhone 18 Pro, iOS 27.2: all 68 unit tests passed on the final code. All nine interface tests passed during the last round of fixes; after the switch to iPhone only, four of them were run again and passed.
+- iPhone 17e, iOS 27.0: an earlier build from the same day passed its unit tests, the rider's full day, and the full day at the largest text size.
+- The largest text size in dark mode: a whole day from landing to ending, with Apple's accessibility audit on the situation, emergency and ending screens. The audit's contrast warning for the system's glass Close and Done buttons is ignored, because the text measures 8:1.
+
+### Not checked yet
+
+- A Release build, and the final code on a large iPhone
+- Haptics and speech on a real iPhone. The simulator cannot play haptics.
+- VoiceOver by hand, from the landing page to the ending
+- A timed first play by someone who has not seen the app
+- A review of the health text by a qualified person
+
+---
+
+The notes below describe the first version. One Shift replaced its setup form and simulation. Its Learn, Progress, settings, haptics and speech remain.
 
 ## Product direction
 
