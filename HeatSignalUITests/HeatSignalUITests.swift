@@ -57,16 +57,24 @@ final class HeatSignalUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Heat Signal"].waitForExistence(timeout: 5))
     }
 
+    /// The system's own setting, so it also reaches sheets and full-screen covers.
+    private static let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+
     /// Opens a job's shift and returns the running app.
     @MainActor
-    private func startShift(_ job: String) -> XCUIApplication {
+    private func startShift(_ job: String, largestText: Bool = false) -> XCUIApplication {
         let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
         app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
+        if largestText {
+            app.launchArguments += Self.largestText
+            app.launchEnvironment["HEATSIGNAL_DARK"] = "1"
+        }
         app.launch()
         XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
-        app.buttons["exploreWorkday"].tap()
+        press("exploreWorkday", in: app)
         let row = app.buttons.containing(.staticText, identifier: job).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
+        reveal(row, in: app)
         row.tap()
         press("startShift", in: app)
         return app
@@ -144,6 +152,45 @@ final class HeatSignalUITests: XCTestCase {
         }
     }
 
+    /// Reports every problem on screen at once, with the element it belongs to.
+    @MainActor
+    private func audit(_ app: XCUIApplication, line: UInt = #line) throws {
+        var problems: [String] = []
+        // The audit shrinks text while it measures, so screens look different during it.
+        try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription, .contrast, .hitRegion]) { issue in
+            // It also misjudges text on the system's glass buttons. Measured from the screen, "Close" is 8:1.
+            if issue.auditType == .contrast, ["Close", "Done"].contains(issue.element?.label ?? "") { return true }
+            problems.append("\(issue.compactDescription): \(issue.element?.debugDescription.prefix(160) ?? "unknown element")")
+            return true
+        }
+        XCTAssertEqual(problems, [], line: line)
+    }
+
+    @MainActor
+    func testLargestTextCanFinishADay() throws {
+        let app = startShift("Delivery rider", largestText: true)
+        XCTAssertTrue(app.buttons["choice-rider-start-fill"].waitForExistence(timeout: 5))
+        try audit(app)
+        for choice in ["rider-start-fill", "rider-peak-all", "rider-check-elevated-breaks", "rider-last-now"] {
+            press("choice-\(choice)", in: app)
+            press("continueShift", in: app)
+        }
+        XCTAssertTrue(app.buttons["emergency-first-call"].waitForExistence(timeout: 5))
+        try audit(app)
+        for answer in ["first-call", "now-cool", "then-stay"] {
+            press("emergency-\(answer)", in: app)
+            press("continueShift", in: app)
+        }
+        XCTAssertTrue(app.staticTexts["endingTitle"].waitForExistence(timeout: 5))
+        try audit(app)
+        let learn = app.buttons["Learn the warning signs"]
+        reveal(learn, in: app)
+        learn.tap()
+        XCTAssertTrue(app.buttons["emergencyResponse"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Simulate"].tap()
+        XCTAssertTrue(app.staticTexts["Choose your workday"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testShiftSurvivesBackgrounding() throws {
         let app = startShift("Delivery rider")
@@ -176,7 +223,7 @@ final class HeatSignalUITests: XCTestCase {
     func testLargeTextDarkLearningAndAccessibility() throws {
         let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
         app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
-        app.launchEnvironment["HEATSIGNAL_LARGE_TEXT"] = "1"
+        app.launchArguments += Self.largestText
         app.launchEnvironment["HEATSIGNAL_DARK"] = "1"
         app.launch()
         let learn = app.buttons["Learn the warning signs"]

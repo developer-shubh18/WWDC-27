@@ -1,13 +1,12 @@
 import SwiftUI
 
 struct ShiftView: View {
-    private enum Focus: Hashable { case text, reply }
-
     @State private var session: ShiftSession
     @State private var pendingExit: ShiftExit?
     @State private var confirmDiscard = false
     @State private var scroll = ScrollPosition(edge: .top)
-    @AccessibilityFocusState private var focus: Focus?
+    /// VoiceOver goes to the words that just changed, not to the top of the screen.
+    @AccessibilityFocusState private var newTextFocused: Bool
     @Environment(GuidanceService.self) private var guidance
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -58,26 +57,22 @@ struct ShiftView: View {
     @ViewBuilder private var content: some View {
         switch run.phase {
         case .situation:
-            SituationCard(run: run, choose: choose)
-                .accessibilityFocused($focus, equals: .text)
+            SituationCard(run: run, focus: $newTextFocused, choose: choose)
         case .outcome:
             if let choice = run.lastChoice {
-                OutcomeCard(run: run, choice: choice, proceed: session.proceed)
-                    .accessibilityFocused($focus, equals: .text)
+                OutcomeCard(run: run, choice: choice, focus: $newTextFocused, proceed: session.proceed)
             }
         case .coolingDown:
             Surface {
                 Text("Cooling down").font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 Text(run.events.last?.explanation ?? "")
+                    .accessibilityFocused($newTextFocused)
                 ContinueButton(action: session.proceed)
             }
-            .accessibilityFocused($focus, equals: .text)
         case .emergency(let step):
-            EmergencyView(run: run, step: step, answer: answer, proceed: session.proceed)
-                .accessibilityFocused($focus, equals: .text)
+            EmergencyView(run: run, step: step, focus: $newTextFocused, answer: answer, proceed: session.proceed)
         case .ending:
-            EndingView(session: session, replay: { request(nil) }, leave: { request($0) })
-                .accessibilityFocused($focus, equals: .text)
+            EndingView(session: session, focus: $newTextFocused, replay: { request(nil) }, leave: { request($0) })
         }
     }
 
@@ -100,7 +95,7 @@ struct ShiftView: View {
             .font(.headline.monospacedDigit())
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -153,11 +148,11 @@ struct ShiftView: View {
         } else {
             withAnimation { scroll.scrollTo(edge: .top) }
         }
-        focus = nil
+        newTextFocused = false
         // The new card has to exist before VoiceOver can move to it.
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(150))
-            focus = .text
+            newTextFocused = true
         }
     }
 

@@ -23,9 +23,6 @@ struct AppBootstrapView: View {
                     .defaultAppStorage(launch.defaults)
                     .modelContainer(container)
                     .preferredColorScheme(launch.darkAppearance ? .dark : nil)
-                    .transformEnvironment(\.dynamicTypeSize) { size in
-                        if launch.largeText { size = .accessibility5 }
-                    }
             } else if storageFailed {
                 ContentUnavailableView {
                     Label("History couldn’t open", systemImage: "externaldrive.badge.exclamationmark")

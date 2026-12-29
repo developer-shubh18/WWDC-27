@@ -46,23 +46,32 @@ struct EducationalNote: View {
 
 struct ScenarioRow: View {
     let scenario: WorkScenario
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: 16) {
+        // Side by side, the largest text leaves no room for the words.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(spacing: 16))
+        layout {
             Image(systemName: scenario.symbol)
                 .font(.title2)
                 .foregroundStyle(HeatStyle.accent)
-                .frame(width: 52, height: 52)
+                .padding(4)
+                .frame(minWidth: 52, minHeight: 52)
                 .background(HeatStyle.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 5) {
                 Text(LocalizedStringKey(scenario.title)).font(.headline)
                 Text(LocalizedStringKey(scenario.detail)).font(.subheadline).foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                .accessibilityHidden(true)
+            if !dynamicTypeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
         .contentShape(Rectangle())
     }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SituationCard: View {
     let run: ShiftRun
+    let focus: AccessibilityFocusState<Bool>.Binding
     let choose: (Choice) -> Void
 
     var body: some View {
@@ -10,6 +11,7 @@ struct SituationCard: View {
             Text(run.situation.text)
                 .font(.title3.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityFocused(focus)
             ForEach(run.situation.choices) { choice in
                 ChoiceButton(title: choice.title) { choose(choice) }
                     .accessibilityIdentifier("choice-\(choice.id)")
@@ -22,6 +24,7 @@ struct SituationCard: View {
 struct OutcomeCard: View {
     let run: ShiftRun
     let choice: Choice
+    let focus: AccessibilityFocusState<Bool>.Binding
     let proceed: () -> Void
 
     var body: some View {
@@ -31,6 +34,7 @@ struct OutcomeCard: View {
                 .font(.title3.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("outcomeText")
+                .accessibilityFocused(focus)
             Label(choice.work == 0 ? String(localized: "No work gained") : "+" + run.story.unit.count(choice.work),
                   systemImage: choice.work == 0 ? "minus.circle" : "plus.circle")
                 .font(.subheadline)

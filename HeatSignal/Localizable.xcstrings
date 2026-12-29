@@ -1,6 +1,29 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %lld%% humidity" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$lld%% humidity"
+          }
+        }
+      }
+    },
+    "%@ activity" : {
+
+    },
     "%@ activity · %lld minutes" : {
       "localizations" : {
         "en" : {
@@ -11,12 +34,15 @@
         }
       }
     },
-    "%lld %@ · %lld%% humidity" : {
+    "%@ goes with you, and a health worker sees you." : {
+
+    },
+    "%@ to %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$lld %2$@ · %3$lld%% humidity"
+            "value" : "%1$@ to %2$@"
           }
         }
       }
@@ -34,39 +60,59 @@
         }
       }
     },
-    "%lld of %lld minutes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld minutes"
-          }
-        }
-      }
-    },
-    "%lld of %lld simulated minutes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld simulated minutes"
-          }
-        }
-      }
-    },
     "%lld percent" : {
 
     },
-    "1 hour" : {
+    "%lld%% humidity" : {
 
     },
-    "2 hours" : {
+    "A day with breaks would have finished %lld fewer %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A day with breaks would have finished %1$lld fewer %2$@."
+          }
+        }
+      }
+    },
+    "A day with breaks would have finished %lld more %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A day with breaks would have finished %1$lld more %2$@."
+          }
+        }
+      }
+    },
+    "A day with breaks would have finished just as much." : {
 
     },
-    "3 hours" : {
+    "A day without breaks would have finished %lld fewer %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A day without breaks would have finished %1$lld fewer %2$@."
+          }
+        }
+      }
+    },
+    "A day without breaks would have finished %lld more %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "A day without breaks would have finished %1$lld more %2$@."
+          }
+        }
+      }
+    },
+    "A day without breaks would have finished just as much." : {
 
     },
-    "A cooler setting and rest reduce the simulated exposure." : {
+    "A few days later." : {
 
     },
     "A few things worth knowing." : {
@@ -78,40 +124,98 @@
     "A long afternoon at your stall." : {
 
     },
-    "A recovery break removes direct sun and reduces accumulated exposure in this scenario." : {
+    "A moment to check in with yourself. The heat is uncomfortable, and you keep looking for shade." : {
 
     },
-    "A short practice session. Decisions that matter." : {
+    "A moment to check in with yourself. You are warm but comfortable." : {
+
+    },
+    "A quick drink, then back to lifting." : {
 
     },
     "Act immediately" : {
 
     },
-    "Activity" : {
+    "Adjust conditions" : {
+
+    },
+    "After a week or more away, ease back into the heat." : {
+
+    },
+    "All three delivered, with no shade between them." : {
 
     },
     "An English voice isn’t available on this device. All guidance is shown as text." : {
 
     },
+    "An imagined day, not live weather." : {
+
+    },
+    "Another rider takes it, and earns it." : {
+
+    },
+    "As heat stress rises, breaks should get longer and more frequent." : {
+
+    },
+    "Ask to build up gradually" : {
+
+    },
+    "Ask to finish in the morning" : {
+
+    },
+    "At the next stall, Meena is slurring and giving odd answers. Meena doesn't know where you are." : {
+
+    },
+    "At the pickup point, Arjun is slurring and giving odd answers. Arjun doesn't know where you are." : {
+
+    },
     "Audio uses an English system voice. Voice availability depends on your device. Text is always available. Haptic cues depend on hardware and system settings." : {
 
     },
-    "Built for the world outside" : {
+    "Breaks should last long enough to recover from the heat." : {
 
     },
     "Busy streets. Back-to-back deliveries." : {
 
     },
+    "By %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "By %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "By the truck, Daniel is slurring and giving odd answers. Daniel doesn't know where you are." : {
+
+    },
+    "Call emergency services" : {
+
+    },
     "Call for emergency help" : {
 
     },
+    "Carry on" : {
+
+    },
+    "CDC · What to look for and what to do" : {
+
+    },
     "CDC / NIOSH · Heat-related illnesses" : {
+
+    },
+    "CDC / NIOSH · Workplace recommendations" : {
 
     },
     "Choose your workday" : {
 
     },
     "Close" : {
+
+    },
+    "Close for the rush" : {
 
     },
     "Complete a practice shift to see your exposure story here." : {
@@ -126,13 +230,31 @@
     "Confusion, seizures or loss of consciousness during heat exposure can signal heat stroke. Call local emergency services immediately. Sweating does not rule it out." : {
 
     },
-    "Content checked against these public-health sources on 7 December 2026. Learning text is available offline; source websites require internet." : {
+    "Content checked against these public-health sources on 29 December 2026. Learning text is available offline; source websites require internet." : {
 
     },
-    "Continue working" : {
+    "Continue" : {
+
+    },
+    "Cool off, then carry on" : {
+
+    },
+    "Cool them down in the shade" : {
+
+    },
+    "Cooling can't wait. Start before help arrives." : {
+
+    },
+    "Cooling down" : {
 
     },
     "Custom haptics aren’t available. Follow the on-screen guidance." : {
+
+    },
+    "Customers from the first minute. The sun never moves off you." : {
+
+    },
+    "Day" : {
 
     },
     "Delete all history" : {
@@ -144,22 +266,34 @@
     "Delete history" : {
 
     },
+    "Delivered, after forty minutes in full sun." : {
+
+    },
     "Delivery rider" : {
 
     },
     "Direct sunlight" : {
 
     },
-    "Discard unsaved shift" : {
+    "Discard this shift" : {
+
+    },
+    "Don't wait until you feel thirsty to drink." : {
+
+    },
+    "Don't wait. Confusion and slurred speech can mean heat stroke. Call first." : {
 
     },
     "Done" : {
 
     },
+    "Drink and carry on" : {
+
+    },
     "Drink regularly during hot work rather than waiting for thirst. Keep drinking water nearby. Longer periods of sweating may also require electrolyte replacement." : {
 
     },
-    "Each choice advances the practice shift by 30 minutes. This is not a recommended break schedule." : {
+    "Drink regularly through the shift, thirsty or not." : {
 
     },
     "Educational information, not a diagnosis or individual clearance to work." : {
@@ -171,6 +305,9 @@
     "Elevated exposure · two pulses" : {
 
     },
+    "Emergency" : {
+
+    },
     "Emergency help and cooling go together. Reading these steps does not replace first-aid training." : {
 
     },
@@ -180,22 +317,40 @@
     "Emergency response" : {
 
     },
-    "Environment" : {
+    "Everything sells. You haven't had a drink since morning." : {
 
     },
     "Explore a workday" : {
 
     },
-    "Finishing a simulation does not mean a real shift is safe. The points are teaching aids, not personal guidance." : {
+    "Fewer children find you, but you are out of the sun." : {
 
     },
-    "Follow the emergency dispatcher’s instructions. Do not give drinks to someone who is confused, unconscious or unable to swallow safely." : {
+    "Fewer people pass, but the shade lasts all morning." : {
 
     },
-    "For riders, vendors and people working outdoors. Explore a shift without an account, location access or internet connection." : {
+    "Fill up and wet a towel" : {
 
     },
-    "For the people who keep the world moving. Practice heat-safety decisions before heading out." : {
+    "Follow the emergency dispatcher’s instructions. Do not give them anything to drink." : {
+
+    },
+    "Get back to work" : {
+
+    },
+    "Give nothing to drink. This may be heat stroke. Call first." : {
+
+    },
+    "Give them a drink" : {
+
+    },
+    "Go and find someone else" : {
+
+    },
+    "Go later, with a shaded stop" : {
+
+    },
+    "Hand it over" : {
 
     },
     "Hands-on work under the sun." : {
@@ -205,6 +360,9 @@
 
     },
     "Headache, nausea, dizziness, weakness and heavy sweating can be signs of heat exhaustion. Stop work, move to a cool place and seek medical evaluation. Have someone stay with you." : {
+
+    },
+    "Headache, nausea, dizziness, weakness, heavy sweating: stop, cool down and get medical care. Confusion or slurred speech: call for emergency help." : {
 
     },
     "Hear a sample" : {
@@ -222,7 +380,22 @@
     "Heat Signal. Practice heat-safety decisions before your next shift." : {
 
     },
+    "Heat, sun and heavy work each call for more rest." : {
+
+    },
+    "Heavier work in the heat calls for more rest." : {
+
+    },
     "Heavy or protective clothing" : {
+
+    },
+    "Help is coming to you. Move them into shade and cool them there." : {
+
+    },
+    "Help is coming. What now?" : {
+
+    },
+    "High" : {
 
     },
     "High exposure" : {
@@ -240,13 +413,22 @@
     "History couldn’t open" : {
 
     },
+    "Hottest point" : {
+
+    },
     "Humidity" : {
+
+    },
+    "If this is happening now, call your local emergency number." : {
 
     },
     "If this is happening now, call your local emergency number. Do not wait to finish this walkthrough." : {
 
     },
-    "ILLUSTRATIVE EXPOSURE" : {
+    "Illustrative exposure" : {
+
+    },
+    "Illustrative exposure through the day" : {
 
     },
     "Illustrative exposure timeline" : {
@@ -258,10 +440,19 @@
     "Illustrative points • not a clinical measurement" : {
 
     },
-    "Increase activity" : {
+    "In hot conditions, skipping breaks is not safe." : {
 
     },
-    "Know the heat.\nPractice your next move." : {
+    "It arrives late, and the customer grumbles." : {
+
+    },
+    "It is break time, but the crew works on. You are lifting in a thick vest." : {
+
+    },
+    "It is your first day back after two weeks away. The boss gives you a full load." : {
+
+    },
+    "Keep checking on yourself and each other." : {
 
     },
     "Learn" : {
@@ -273,10 +464,31 @@
     "Learning check-in" : {
 
     },
-    "Leave this practice shift?" : {
+    "Leave this shift?" : {
+
+    },
+    "Let Meena cover while you cool off" : {
+
+    },
+    "Let them lie down for a while" : {
 
     },
     "Light" : {
+
+    },
+    "Limit time in the heat, and recover somewhere cool." : {
+
+    },
+    "Live a hot working day, and practice the decisions that keep people safe." : {
+
+    },
+    "load" : {
+
+    },
+    "loads" : {
+
+    },
+    "Looking out for each other helps spot trouble early." : {
 
     },
     "Lower exposure" : {
@@ -291,22 +503,28 @@
     "Mark as reviewed" : {
 
     },
+    "Meena serves while you fill your bottle in the shade." : {
+
+    },
     "Minutes" : {
 
     },
     "Moderate" : {
 
     },
-    "More demanding work adds to the scenario’s exposure." : {
+    "More done, with no let-up from the heat." : {
 
     },
-    "More time working adds exposure in this illustrative model." : {
+    "More sun calls for shorter work and longer rest." : {
 
     },
-    "Move somewhere cooler" : {
+    "Most heat-related deaths at work happen in the first week on the job." : {
 
     },
     "Move the person to a cooler or shaded place, remove outer clothing, wet their skin and fan them. Apply cold wet cloths while help is coming." : {
+
+    },
+    "Move to shade, sell less" : {
 
     },
     "No account, tracking, location access or cloud sync. Simulation history stays on this device." : {
@@ -315,13 +533,34 @@
     "No heavy clothing selected" : {
 
     },
+    "No work gained" : {
+
+    },
+    "Not yet. Stay with them until emergency help arrives." : {
+
+    },
     "Notice changes early" : {
 
     },
-    "Offline • About 3 minutes" : {
+    "Off" : {
 
     },
     "Offline. Private. No account needed." : {
+
+    },
+    "On" : {
+
+    },
+    "One delivered, then ten minutes under a shop awning." : {
+
+    },
+    "One lifts while the other rests. It takes longer." : {
+
+    },
+    "One long delivery is left. There is no shade on the route." : {
+
+    },
+    "One shift.\nReal choices." : {
 
     },
     "Open heat-safety learning" : {
@@ -330,7 +569,22 @@
     "Opening Heat Signal" : {
 
     },
+    "order" : {
+
+    },
+    "orders" : {
+
+    },
+    "Orders are already waiting. Your water bottle is half empty." : {
+
+    },
     "Original settings are unavailable. Your recorded events are shown below." : {
+
+    },
+    "OSHA · Heat illness first aid" : {
+
+    },
+    "OSHA · Protecting new workers" : {
 
     },
     "OSHA · Water, rest and shade" : {
@@ -342,7 +596,7 @@
     "Outdoor shift" : {
 
     },
-    "Pause for water" : {
+    "Pack up" : {
 
     },
     "Plan time to recover" : {
@@ -351,28 +605,28 @@
     "Practical heat-safety learning for the workday ahead." : {
 
     },
-    "Practice complete" : {
-
-    },
-    "Practice shift" : {
-
-    },
     "Practice, not prediction. These scenarios do not measure your body or assess whether real work is safe." : {
 
     },
     "Progress" : {
 
     },
+    "Protective clothing adds heat, so rest more." : {
+
+    },
+    "Push on" : {
+
+    },
     "Read aloud" : {
 
     },
-    "Replay this scenario" : {
-
-    },
-    "Rest in shade" : {
-
-    },
     "Rest in shade or a cooler place. Hotter conditions and harder work can require longer, more frequent breaks. A simulation cannot set your personal work–rest schedule." : {
+
+    },
+    "Rest long enough to recover before you start again." : {
+
+    },
+    "Resting in shade helps you recover faster." : {
 
     },
     "Retry save" : {
@@ -381,25 +635,34 @@
     "Reviewed · read again anytime" : {
 
     },
+    "Ride now" : {
+
+    },
+    "sale" : {
+
+    },
+    "sales" : {
+
+    },
     "Saved to Progress" : {
-
-    },
-    "Saving your shift…" : {
-
-    },
-    "Set up an imagined shift. These values are not live weather." : {
 
     },
     "Settings" : {
 
     },
+    "Sharing a heavy job is one way to reduce heat stress." : {
+
+    },
     "Shift begins" : {
 
     },
-    "Shift length" : {
+    "Short break, then carry on" : {
 
     },
-    "Shift reflection" : {
+    "Show welcome screen" : {
+
+    },
+    "Signs to notice" : {
 
     },
     "Simulate" : {
@@ -408,10 +671,10 @@
     "Simulated minutes" : {
 
     },
-    "Simulated shift progress" : {
+    "Skip it" : {
 
     },
-    "Small choices.\nA different workday." : {
+    "Something is wrong. Your head aches, and you feel sick and dizzy." : {
 
     },
     "Sources & context" : {
@@ -423,7 +686,7 @@
     "Start cooling now" : {
 
     },
-    "Start practice shift" : {
+    "Start the shift" : {
 
     },
     "Starts at %lld points and ends at %lld points. Every event is described below." : {
@@ -436,13 +699,22 @@
         }
       }
     },
+    "Stay in the sun" : {
+
+    },
+    "Stay until help takes over" : {
+
+    },
     "Stay with them" : {
+
+    },
+    "Stay. Never leave someone with heat illness alone." : {
 
     },
     "Step %lld" : {
 
     },
-    "Step into a simulated shift and explore how heat, effort and recovery change the day." : {
+    "Stock is left, and the school crowd is coming. There is no shade here now." : {
 
     },
     "Stop audio" : {
@@ -454,55 +726,255 @@
     "Stop reading" : {
 
     },
+    "Stop work and get checked" : {
+
+    },
+    "Stopping cost you real work. With signs of heat exhaustion, it is still the right call." : {
+
+    },
     "Street vendor" : {
 
     },
     "Strenuous" : {
 
     },
-    "Temperature" : {
+    "Take a break when the heat feels uncomfortable." : {
 
     },
-    "Temperature, humidity, activity, sun and clothing set the opening scenario." : {
+    "Take all three" : {
 
     },
-    "The category describes this scenario, not your health or a safe limit for work." : {
+    "Take it now" : {
+
+    },
+    "Take one, then rest in shade" : {
+
+    },
+    "Take the break and invite them" : {
+
+    },
+    "Take the full load" : {
+
+    },
+    "Take the shaded side" : {
+
+    },
+    "Take the sunny gate" : {
+
+    },
+    "The app pings: three deliveries in an hour earns a bonus. It is the hottest stretch of the day." : {
+
+    },
+    "The bonus goes to someone else. You cool down." : {
+
+    },
+    "The boss isn't pleased, but agrees." : {
+
+    },
+    "The boss sighs, then agrees." : {
+
+    },
+    "The day is done." : {
+
+    },
+    "The drink helps, but you are still in the heat." : {
+
+    },
+    "The hotter it is, the shorter the work should be." : {
+
+    },
+    "The lunch rush arrives. You stand over a hot griddle, and your water is gone." : {
+
+    },
+    "The pile shrinks. Nobody has rested." : {
+
+    },
+    "The rest goes unsold. You find somewhere cool." : {
+
+    },
+    "The truck arrives late. Everyone wants it empty before going home." : {
+
+    },
+    "The truck is empty, and you never stopped." : {
+
+    },
+    "These are signs of heat exhaustion. Stop, cool down and get medical care." : {
+
+    },
+    "These are signs of heat exhaustion. They mean stop and get medical care." : {
+
+    },
+    "They are cooler, but still confused." : {
 
     },
     "This permanently removes your saved shifts and their events from this device." : {
 
     },
-    "This shift has not been saved. Discarding it removes this practice session." : {
+    "This shift has not been saved. Leaving removes it." : {
+
+    },
+    "Those were signs of heat exhaustion. In real life, that is the moment to stop and get medical care." : {
+
+    },
+    "Three quick orders. The bottle is nearly empty." : {
+
+    },
+    "Time" : {
 
     },
     "Try again" : {
 
     },
+    "Try another job" : {
+
+    },
     "Try loading again" : {
+
+    },
+    "Try the day again" : {
 
     },
     "Try the feedback" : {
 
     },
+    "Two of them join you in the shade." : {
+
+    },
+    "Two pitches are free: the sunny gate, or the shaded side street." : {
+
+    },
+    "Two versions of one day" : {
+
+    },
+    "Unload in turns with Daniel" : {
+
+    },
+    "Unload it all now" : {
+
+    },
+    "Up to %@" : {
+
+    },
     "Use Fahrenheit" : {
 
     },
-    "Water is one part of prevention. This pause does not cancel heat exposure or replace cooling and rest." : {
+    "Use this job’s usual day" : {
 
     },
-    "Welcome" : {
+    "Wait for the ambulance" : {
 
     },
-    "What’s your next move?" : {
+    "Walk them to a clinic" : {
 
     },
-    "You explored %lld decisions. Compare the changes below, then replay to try another approach." : {
+    "Water matters, but you still need rest breaks." : {
+
+    },
+    "What do you do first?" : {
+
+    },
+    "With breaks" : {
+
+    },
+    "Without breaks" : {
+
+    },
+    "Work on" : {
+
+    },
+    "Work on with them" : {
+
+    },
+    "Work straight through" : {
+
+    },
+    "Yes. Confusion and slurred speech in the heat need emergency help at once." : {
+
+    },
+    "Yes. Someone with heat illness should never be left alone." : {
+
+    },
+    "Yes. Take off outer clothing, put cold wet cloths on their skin, and fan them." : {
+
+    },
+    "You deliver by bike. Every order counts, and today will be hot." : {
+
+    },
+    "You fry snacks at a street stall. Lunch is your best hour." : {
+
+    },
+    "You get more done. The signs are still there." : {
+
+    },
+    "You keep up a steady pace." : {
+
+    },
+    "You keep up with the crew, but it is hard going." : {
+
+    },
+    "You miss one order, but leave with a full bottle." : {
+
+    },
+    "You miss the best hour, and you cool down." : {
+
+    },
+    "You move materials on a building site, in a thick vest and gloves." : {
+
+    },
+    "You rest in the shade, then start again." : {
+
+    },
+    "You rest somewhere cool, and someone stays with you." : {
+
+    },
+    "You sell nearly all of it, squinting into the sun." : {
+
+    },
+    "You sit somewhere cool for a while, then start again." : {
+
+    },
+    "You stopped when it mattered." : {
+
+    },
+    "You worked through the warning signs." : {
+
+    },
+    "Your choices" : {
+
+    },
+    "Your day" : {
+
+    },
+    "Your day peaked at %@. Illustrative, not a clinical measurement." : {
+
+    },
+    "Your day peaked at %@. With breaks, it peaked at %@. Illustrative, not a clinical measurement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your day peaked at %1$@. With breaks, it peaked at %2$@. Illustrative, not a clinical measurement."
+          }
+        }
+      }
+    },
+    "Your day peaked at %@. Without breaks, it peaked at %@. Illustrative, not a clinical measurement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your day peaked at %1$@. Without breaks, it peaked at %2$@. Illustrative, not a clinical measurement."
+          }
+        }
+      }
+    },
+    "Your exposure reached High before the day was over." : {
+
+    },
+    "Your exposure stayed below High all day." : {
 
     },
     "Your exposure story" : {
-
-    },
-    "Your next shift.\nA little more prepared." : {
 
     },
     "Your practice, on your device" : {
@@ -515,12 +987,6 @@
 
     },
     "Your shift couldn’t be saved. Try again before leaving." : {
-
-    },
-    "Your simulated work" : {
-
-    },
-    "YOUR WORKDAY, REIMAGINED" : {
 
     }
   },

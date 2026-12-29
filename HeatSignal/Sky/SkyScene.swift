@@ -67,7 +67,7 @@ struct SkyScene: View, Animatable {
         context.fill(Path(CGRect(x: 0, y: ground, width: size.width, height: size.height - ground)), with: .color(dark))
         switch scenario {
         case .delivery:
-            place("figure.outdoor.cycle", at: 0.62, height: 0.42, in: &context, size: size, ground: ground, color: dark)
+            place("figure.outdoor.cycle", at: 0.72, height: 0.42, in: &context, size: size, ground: ground, color: dark)
         case .vending:
             place("storefront.fill", at: 0.66, height: 0.42, in: &context, size: size, ground: ground, color: dark)
             place("figure.stand", at: 0.86, height: 0.32, in: &context, size: size, ground: ground, color: dark)

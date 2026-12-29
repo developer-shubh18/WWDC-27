@@ -3,6 +3,7 @@ import SwiftUI
 struct EmergencyView: View {
     let run: ShiftRun
     let step: Int
+    let focus: AccessibilityFocusState<Bool>.Binding
     let answer: (EmergencyChoice) -> Void
     let proceed: () -> Void
     @AccessibilityFocusState private var replyFocused: Bool
@@ -26,9 +27,14 @@ struct EmergencyView: View {
                     Text(run.story.emergencyOpening)
                         .font(.title3.weight(.semibold))
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityFocused(focus)
+                    Text(decision.question).font(.headline)
+                } else {
+                    Text(decision.question)
+                        .font(.title3.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityFocused(focus)
                 }
-                Text(decision.question)
-                    .font(step == 0 ? .headline : .title3.weight(.semibold))
                 if let reply = run.emergencyReply {
                     HealthLineView(line: reply)
                         .accessibilityFocused($replyFocused)
@@ -38,15 +44,20 @@ struct EmergencyView: View {
                     ContinueButton(action: proceed)
                 } else {
                     ForEach(decision.choices) { choice in
-                        ChoiceButton(title: choice.title) {
-                            answer(choice)
-                            replyFocused = true
-                        }
+                        ChoiceButton(title: choice.title) { answer(choice) }
                         .accessibilityIdentifier("emergency-\(choice.id)")
                     }
                 }
             }
         }
         .accessibilityElement(children: .contain)
+        .onChange(of: run.emergencyReply) { _, reply in
+            replyFocused = false
+            guard reply != nil else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(150))
+                replyFocused = true
+            }
+        }
     }
 }

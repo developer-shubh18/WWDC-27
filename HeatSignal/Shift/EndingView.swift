@@ -2,6 +2,7 @@ import SwiftUI
 
 struct EndingView: View {
     let session: ShiftSession
+    let focus: AccessibilityFocusState<Bool>.Binding
     let replay: () -> Void
     let leave: (ShiftExit) -> Void
 
@@ -19,6 +20,7 @@ struct EndingView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("endingTitle")
+                    .accessibilityFocused(focus)
                 Text(EndingCopy.message(ending: run.ending, reachedHigh: run.reachedHigh))
                     .fixedSize(horizontal: false, vertical: true)
             }
