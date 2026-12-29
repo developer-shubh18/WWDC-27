@@ -109,7 +109,13 @@ final class HeatSignalUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Delivery rider"].buttons["Close"].waitForNonExistence(timeout: 5))
         app.tabBars.buttons["Progress"].tap()
         XCTAssertTrue(app.staticTexts["Completed shifts"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Delivery rider"].exists)
+        XCTAssertTrue(app.staticTexts["6 orders"].exists)
+        app.buttons.containing(.staticText, identifier: "Delivery rider").firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["You stopped when it mattered."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Two versions of one day"].exists)
+        let first = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "10:00")).firstMatch
+        reveal(first, in: app)
+        XCTAssertTrue(first.label.contains("Ride"), first.label)
     }
 
     @MainActor

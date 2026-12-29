@@ -6,10 +6,12 @@ import Testing
 private final class RecordingRepository: SessionPersisting {
     var savedIDs: [UUID] = []
     var savedMinutes: [Int] = []
+    var savedStory: StoryRecord?
     var shouldFail = false
 
-    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent]) throws {
+    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent], story: StoryRecord?) throws {
         savedIDs.append(id)
+        savedStory = story
         savedMinutes = events.map(\.minute)
         if shouldFail { throw CocoaError(.fileWriteUnknown) }
     }
@@ -42,6 +44,8 @@ struct ShiftSessionTests {
         #expect(session.run.phase == .ending)
         #expect(repository.savedIDs == [session.runID])
         #expect(repository.savedMinutes == [0, 150, 240, 300, 345])
+        #expect(repository.savedStory?.version == Story.rider.version)
+        #expect(repository.savedStory?.ending == session.run.ending)
         #expect(session.saveState == .saved)
         session.save()
         #expect(repository.savedIDs.count == 1)

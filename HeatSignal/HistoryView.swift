@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Charts
 
 struct HistoryView: View {
     @Environment(\.modelContext) private var context
@@ -33,7 +34,7 @@ struct HistoryView: View {
                                 Text(LocalizedStringKey(session.scenarioName)).font(.headline)
                                 Text(session.completedAt, format: .dateTime.month().day().hour().minute())
                                     .font(.subheadline).foregroundStyle(.secondary)
-                                Text("\(max(0, session.events.count - 1)) decisions explored")
+                                Text(session.workText ?? String(localized: "\(max(0, session.events.count - 1)) decisions explored"))
                                     .font(.caption)
                             }
                             .padding(.vertical, 6)
@@ -80,8 +81,7 @@ struct HistoryDetailView: View {
     init(session: SavedSession) {
         self.session = session
         events = session.timeline.filter { $0.score.isFinite && (0...100).contains($0.score) && $0.minute >= 0 }
-        let decoded = try? JSONDecoder().decode(ScenarioConfiguration.self, from: session.configurationData)
-        configuration = decoded?.isValid == true ? decoded : nil
+        configuration = session.configuration
     }
 
     var body: some View {
@@ -91,15 +91,24 @@ struct HistoryDetailView: View {
                     Text(session.completedAt, format: .dateTime.month().day().year().hour().minute())
                         .font(.headline)
                     if let configuration {
-                        Text("\(Int(usesFahrenheit ? configuration.temperatureCelsius * 9 / 5 + 32 : configuration.temperatureCelsius)) \(usesFahrenheit ? "°F" : "°C") · \(Int(configuration.humidityPercentage))% humidity")
-                        Text("\(configuration.activity.title) activity · \(configuration.durationMinutes) minutes")
+                        let temperature = TemperatureText.string(celsius: configuration.temperatureCelsius, fahrenheit: usesFahrenheit)
+                        Text("\(temperature) · \(Int(configuration.humidityPercentage))% humidity")
+                        if session.ending == nil {
+                            Text("\(configuration.activity.title) activity · \(configuration.durationMinutes) minutes")
+                        } else {
+                            Text("\(configuration.activity.title) activity")
+                        }
                         Text(configuration.directSun ? "Direct sunlight" : "Out of direct sunlight")
                         Text(configuration.protectiveClothing ? "Heavy or protective clothing" : "No heavy clothing selected")
                     } else {
                         Text("Original settings are unavailable. Your recorded events are shown below.")
                     }
                 }
-                ExposureTimelineView(events: events)
+                if let ending = session.ending {
+                    StoryDayView(session: session, events: events, ending: ending)
+                } else {
+                    ExposureTimelineView(events: events)
+                }
                 EducationalNote()
             }
             .frame(maxWidth: 680).padding(20).frame(maxWidth: .infinity)
@@ -107,5 +116,85 @@ struct HistoryDetailView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(LocalizedStringKey(session.scenarioName))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A finished story shift: how it ended, the two days, and each choice at its clock time.
+private struct StoryDayView: View {
+    let session: SavedSession
+    let events: [SimulationEvent]
+    let ending: ShiftEnding
+
+    var body: some View {
+        let comparison = session.comparison
+        Surface {
+            if let workText = session.workText { Text(workText).font(.title.bold()).foregroundStyle(HeatStyle.accent) }
+            Text(EndingCopy.title(ending: ending)).font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
+            DayChart(events: events, comparison: comparison)
+            if let comparison, let unit = session.story?.unit {
+                Text(EndingCopy.cost(comparison.kind, difference: comparison.workDifference, unit: unit)).font(.headline)
+            }
+        }
+        Surface {
+            Text("Your choices").font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            // Each event holds the state a choice led to, so the choice itself was made one stop earlier.
+            ForEach(zip(events, events.dropFirst()).map { ChoiceRow(madeAt: $0.minute, result: $1) }) { row in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(clock(row.madeAt)) · \(row.result.title)").font(.headline)
+                    Text(row.result.explanation).font(.subheadline).foregroundStyle(.secondary)
+                    Label("By \(clock(row.id)): \(row.result.category.title)", systemImage: row.result.category.symbol)
+                        .font(.subheadline)
+                }
+                .accessibilityElement(children: .combine)
+                if row.id != events.last?.id { Divider() }
+            }
+        }
+    }
+
+    private struct ChoiceRow: Identifiable {
+        let madeAt: Int
+        let result: SimulationEvent
+        var id: Int { result.minute }
+    }
+
+    private func clock(_ minute: Int) -> String {
+        StoryClock.time(minute: minute).formatted(date: .omitted, time: .shortened)
+    }
+}
+
+/// The chart for shifts saved before stories existed.
+struct ExposureTimelineView: View {
+    let events: [SimulationEvent]
+
+    var body: some View {
+        Surface {
+            Text("Your exposure story").font(.title2.bold())
+            Text("Illustrative points • not a clinical measurement")
+                .font(.caption).foregroundStyle(.secondary)
+            Chart(events) { event in
+                LineMark(x: .value("Minutes", event.minute), y: .value("Illustrative points", event.score))
+                    .foregroundStyle(HeatStyle.accent)
+                PointMark(x: .value("Minutes", event.minute), y: .value("Illustrative points", event.score))
+                    .foregroundStyle(HeatStyle.color(for: event.category))
+            }
+            .chartYScale(domain: 0...100)
+            .chartXScale(domain: 0...max(30, events.last?.minute ?? 30))
+            .chartXAxisLabel("Simulated minutes")
+            .frame(height: 180)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Illustrative exposure timeline")
+            .accessibilityValue("Starts at \(Int(events.first?.score ?? 0)) points and ends at \(Int(events.last?.score ?? 0)) points. Every event is described below.")
+            ForEach(events.reversed()) { event in
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(event.minute) min · \(event.title)").font(.headline)
+                    Label(LocalizedStringKey(event.category.title), systemImage: event.category.symbol)
+                        .font(.subheadline)
+                    Text(LocalizedStringKey(event.explanation))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+                if event.id != events.first?.id { Divider() }
+            }
+        }
     }
 }

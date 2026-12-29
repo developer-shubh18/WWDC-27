@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 
+/// The first released history. Never change it: saved shifts on people's phones match it exactly.
 enum HistorySchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 0, 0) }
     static var models: [any PersistentModel.Type] { [SavedSession.self, SavedEvent.self] }
@@ -44,13 +45,6 @@ enum HistorySchemaV1: VersionedSchema {
     }
 }
 
-typealias SavedSession = HistorySchemaV1.SavedSession
-
-enum HistoryMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [HistorySchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
-}
-
 enum SessionStoreError: Error {
     case invalidSession
 }
@@ -60,17 +54,17 @@ enum SessionStoreError: Error {
 struct SwiftDataSessionRepository: SessionPersisting {
     let container: ModelContainer
 
-    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent]) throws {
+    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent], story: StoryRecord?) throws {
         let context = ModelContext(container)
         context.autosaveEnabled = false
-        try SessionStore.save(id: id, configuration: configuration, events: events, in: context)
+        try SessionStore.save(id: id, configuration: configuration, events: events, story: story, in: context)
     }
 }
 
 @MainActor
 enum SessionStore {
     static func container(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: HistorySchemaV1.self)
+        let schema = Schema(versionedSchema: HistorySchemaV2.self)
         let configuration: ModelConfiguration
         if let url {
             configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
@@ -84,8 +78,9 @@ enum SessionStore {
     }
 
     static func save(id: UUID, configuration: ScenarioConfiguration,
-                     events: [SimulationEvent], in context: ModelContext) throws {
+                     events: [SimulationEvent], story: StoryRecord?, in context: ModelContext) throws {
         guard configuration.isValid,
+              (story != nil) == (configuration.durationMinutes == StoryClock.minutes.last),
               events.map(\.minute) == expectedMinutes(configuration),
               events.allSatisfy({ $0.score.isFinite && (0...100).contains($0.score) }) else {
             throw SessionStoreError.invalidSession
@@ -93,7 +88,7 @@ enum SessionStore {
         // A stable run ID makes retries idempotent.
         let existing = try context.fetch(FetchDescriptor<SavedSession>(predicate: #Predicate { $0.id == id }))
         guard existing.isEmpty else { return }
-        let session = try SavedSession(id: id, configuration: configuration, events: events)
+        let session = try SavedSession(id: id, configuration: configuration, events: events, story: story)
         context.insert(session)
         do {
             try context.save()

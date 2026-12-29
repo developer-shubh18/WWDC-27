@@ -28,7 +28,8 @@ final class ShiftSession {
     func save() {
         guard run.phase == .ending, saveState != .saved else { return }
         do {
-            try repository.save(id: runID, configuration: run.configuration, events: run.events)
+            try repository.save(id: runID, configuration: run.configuration, events: run.events,
+                                story: StoryRecord(version: run.story.version, ending: run.ending))
             saveState = .saved
         } catch {
             saveState = .failed

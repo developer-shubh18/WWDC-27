@@ -112,42 +112,6 @@ struct ExposureStatusView: View {
     }
 }
 
-struct ExposureTimelineView: View {
-    let events: [SimulationEvent]
-
-    var body: some View {
-        Surface {
-            Text("Your exposure story").font(.title2.bold())
-            Text("Illustrative points • not a clinical measurement")
-                .font(.caption).foregroundStyle(.secondary)
-            Chart(events) { event in
-                LineMark(x: .value("Minutes", event.minute), y: .value("Illustrative points", event.score))
-                    .foregroundStyle(HeatStyle.accent)
-                PointMark(x: .value("Minutes", event.minute), y: .value("Illustrative points", event.score))
-                    .foregroundStyle(HeatStyle.color(for: event.category))
-            }
-            .chartYScale(domain: 0...100)
-            .chartXScale(domain: 0...max(30, events.last?.minute ?? 30))
-            .chartXAxisLabel("Simulated minutes")
-            .frame(height: 180)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Illustrative exposure timeline")
-            .accessibilityValue("Starts at \(Int(events.first?.score ?? 0)) points and ends at \(Int(events.last?.score ?? 0)) points. Every event is described below.")
-            ForEach(events.reversed()) { event in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\(event.minute) min · \(event.title)").font(.headline)
-                    Label(LocalizedStringKey(event.category.title), systemImage: event.category.symbol)
-                        .font(.subheadline)
-                    Text(LocalizedStringKey(event.explanation))
-                        .font(.subheadline).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
-                if event.id != events.first?.id { Divider() }
-            }
-        }
-    }
-}
-
 struct SimulationSummaryView: View {
     let events: [SimulationEvent]
     let restart: () -> Void

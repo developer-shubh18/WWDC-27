@@ -3,7 +3,7 @@ import Observation
 
 @MainActor
 protocol SessionPersisting {
-    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent]) throws
+    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent], story: StoryRecord?) throws
 }
 
 /// Owns the lifecycle of one practice run. Views only present this state.
@@ -36,7 +36,7 @@ final class SimulationSession {
     func save() {
         guard model.isComplete, saveState != .saved else { return }
         do {
-            try repository.save(id: runID, configuration: model.configuration, events: model.events)
+            try repository.save(id: runID, configuration: model.configuration, events: model.events, story: nil)
             saveState = .saved
         } catch {
             saveState = .failed

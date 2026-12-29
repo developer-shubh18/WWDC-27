@@ -22,7 +22,7 @@ private final class FailingSessionRepository: SessionPersisting {
     var attempts: [UUID] = []
     var shouldFail = true
 
-    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent]) throws {
+    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent], story: StoryRecord?) throws {
         attempts.append(id)
         if shouldFail { throw CocoaError(.fileWriteUnknown) }
     }
@@ -66,13 +66,13 @@ struct HeatSignalTests {
         let container = try SessionStore.container(inMemory: true)
         let model = SimulationViewModel(configuration: ScenarioConfiguration())
         #expect(throws: SessionStoreError.self) {
-            try SessionStore.save(id: UUID(), configuration: model.configuration, events: model.events, in: container.mainContext)
+            try SessionStore.save(id: UUID(), configuration: model.configuration, events: model.events, story: nil, in: container.mainContext)
         }
         for _ in 0..<4 { model.decide(.water) }
         var malformed = model.events
         malformed[2] = SimulationEvent(minute: 60, score: .nan, title: "", explanation: "")
         #expect(throws: SessionStoreError.self) {
-            try SessionStore.save(id: UUID(), configuration: model.configuration, events: malformed, in: container.mainContext)
+            try SessionStore.save(id: UUID(), configuration: model.configuration, events: malformed, story: nil, in: container.mainContext)
         }
         #expect(try container.mainContext.fetchCount(FetchDescriptor<SavedSession>()) == 0)
     }
@@ -131,8 +131,8 @@ struct HeatSignalTests {
         let model = SimulationViewModel(configuration: ScenarioConfiguration())
         for _ in 0..<4 { model.decide(.shade) }
         let id = UUID()
-        try SessionStore.save(id: id, configuration: model.configuration, events: model.events, in: context)
-        try SessionStore.save(id: id, configuration: model.configuration, events: model.events, in: context)
+        try SessionStore.save(id: id, configuration: model.configuration, events: model.events, story: nil, in: context)
+        try SessionStore.save(id: id, configuration: model.configuration, events: model.events, story: nil, in: context)
         let freshContext = ModelContext(container)
         let sessions = try freshContext.fetch(FetchDescriptor<SavedSession>())
         #expect(sessions.count == 1)
@@ -143,23 +143,22 @@ struct HeatSignalTests {
         #expect(configuration.scenario == .delivery)
         try SessionStore.delete(sessions, in: freshContext)
         #expect(try freshContext.fetchCount(FetchDescriptor<SavedSession>()) == 0)
-        #expect(try freshContext.fetchCount(FetchDescriptor<HistorySchemaV1.SavedEvent>()) == 0)
+        #expect(try freshContext.fetchCount(FetchDescriptor<HistorySchemaV2.SavedEvent>()) == 0)
     }
 
     @Test func diskHistorySurvivesContainerReopen() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let schema = Schema(versionedSchema: HistorySchemaV1.self)
-        let configuration = ModelConfiguration(schema: schema, url: directory.appending(path: "history.store"), cloudKitDatabase: .none)
+        let url = directory.appending(path: "history.store")
         let id = UUID()
         do {
-            let container = try ModelContainer(for: schema, migrationPlan: HistoryMigrationPlan.self, configurations: [configuration])
+            let container = try SessionStore.container(url: url)
             let model = SimulationViewModel(configuration: ScenarioConfiguration())
             for _ in 0..<4 { model.decide(.water) }
-            try SessionStore.save(id: id, configuration: model.configuration, events: model.events, in: container.mainContext)
+            try SessionStore.save(id: id, configuration: model.configuration, events: model.events, story: nil, in: container.mainContext)
         }
-        let reopened = try ModelContainer(for: schema, migrationPlan: HistoryMigrationPlan.self, configurations: [configuration])
+        let reopened = try SessionStore.container(url: url)
         let sessions = try reopened.mainContext.fetch(FetchDescriptor<SavedSession>())
         #expect(sessions.count == 1)
         #expect(sessions.first?.id == id)
