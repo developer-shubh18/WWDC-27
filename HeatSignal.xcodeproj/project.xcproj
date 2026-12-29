@@ -68,6 +68,9 @@
       "id": "521C894230C5470B00FF6542",
       "product": "Products/HeatSignalTests.xctest",
       "product-type": "bundle.unit-test",
+      "dependencies": [
+        "HeatSignal",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
@@ -99,6 +102,9 @@
       "id": "521C894C30C5473B00FF6542",
       "product": "Products/HeatSignalUITests.xctest",
       "product-type": "bundle.ui-testing",
+      "dependencies": [
+        "HeatSignal",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
