@@ -52,11 +52,11 @@ nonisolated struct ScenarioConfiguration: Codable {
         temperatureCelsius.isFinite && humidityPercentage.isFinite
         && (20...45).contains(temperatureCelsius)
         && (10...100).contains(humidityPercentage)
-        && [60, 120, 180].contains(durationMinutes)
+        && [60, 120, 180, 345].contains(durationMinutes)
     }
 }
 
-enum ExposureCategory: Int {
+nonisolated enum ExposureCategory: Int {
     case lower, elevated, high
     var title: String {
         switch self {
@@ -74,7 +74,7 @@ enum ExposureCategory: Int {
     }
 }
 
-enum WorkDecision: String, CaseIterable, Identifiable {
+nonisolated enum WorkDecision: String, CaseIterable, Identifiable {
     case work, shade, water, cool, intensity
     var id: Self { self }
     var title: String {
@@ -106,7 +106,7 @@ enum WorkDecision: String, CaseIterable, Identifiable {
     }
 }
 
-struct SimulationEvent: Identifiable {
+nonisolated struct SimulationEvent: Identifiable {
     // Minutes are unique within a run and remain stable when history is reloaded.
     var id: Int { minute }
     let minute: Int
@@ -116,7 +116,7 @@ struct SimulationEvent: Identifiable {
     var category: ExposureCategory { HeatRiskEngine.category(for: score) }
 }
 
-enum HeatRiskEngine {
+nonisolated enum HeatRiskEngine {
     // Teaching weights only: neither a heat index nor a validated physiological model.
     static func initialScore(for configuration: ScenarioConfiguration) -> Double? {
         guard configuration.isValid else { return nil }
