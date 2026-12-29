@@ -119,6 +119,32 @@ final class HeatSignalUITests: XCTestCase {
     }
 
     @MainActor
+    func testEachJobOpensItsOwnDay() throws {
+        let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
+        app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
+        app.launch()
+        XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
+        app.buttons["exploreWorkday"].tap()
+        let days = [("Delivery rider", "You deliver by bike", "0 orders"),
+                    ("Street vendor", "You fry snacks", "0 sales"),
+                    ("Outdoor shift", "You move materials", "0 loads")]
+        for (job, intro, work) in days {
+            let row = app.buttons.containing(.staticText, identifier: job).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            row.tap()
+            XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH %@", intro)).firstMatch.waitForExistence(timeout: 5), job)
+            press("startShift", in: app)
+            let status = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", work)).firstMatch
+            XCTAssertTrue(status.waitForExistence(timeout: 5), work)
+            app.buttons["Close"].tap()
+            app.buttons["Discard this shift"].tap()
+            let back = app.navigationBars[job].buttons["Heat Signal"]
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            back.tap()
+        }
+    }
+
+    @MainActor
     func testShiftSurvivesBackgrounding() throws {
         let app = startShift("Delivery rider")
         press("choice-rider-start-fill", in: app)
@@ -207,29 +233,28 @@ final class HeatSignalUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
         app.buttons["exploreWorkday"].tap()
-        let vendor = app.buttons.containing(.staticText, identifier: "Street vendor").firstMatch
-        if !vendor.isHittable { app.swipeUp() }
-        XCTAssertTrue(vendor.waitForExistence(timeout: 5))
-        vendor.tap()
-        let start = app.buttons["Start practice shift"]
-        if !start.isHittable { app.swipeUp() }
-        XCTAssertTrue(start.waitForExistence(timeout: 5))
-        start.tap()
-        let work = app.buttons["Continue working"]
-        XCTAssertTrue(work.waitForExistence(timeout: 5))
-        for _ in 0..<4 { work.tap() }
-        XCTAssertTrue(app.staticTexts["Saved to Progress"].waitForExistence(timeout: 5))
-        let replay = app.buttons["Replay this scenario"]
-        reveal(replay, in: app)
-        replay.tap()
-        XCTAssertTrue(work.waitForExistence(timeout: 5))
+        app.buttons.containing(.staticText, identifier: "Street vendor").firstMatch.tap()
+        press("startShift", in: app)
+        press("choice-vendor-start-shade", in: app)
         app.buttons["Close"].tap()
         cancelDialog(in: app)
-        XCTAssertTrue(work.exists)
+        XCTAssertTrue(app.staticTexts["outcomeText"].exists)
+        press("continueShift", in: app)
+        for choice in ["vendor-peak-cover", "vendor-check-lower-breaks", "vendor-last-move"] {
+            press("choice-\(choice)", in: app)
+            press("continueShift", in: app)
+        }
+        for answer in ["first-call", "now-cool", "then-stay"] {
+            press("emergency-\(answer)", in: app)
+            press("continueShift", in: app)
+        }
+        XCTAssertTrue(app.staticTexts["endingTitle"].waitForExistence(timeout: 5))
+        press("replayDay", in: app)
+        XCTAssertTrue(app.buttons["choice-vendor-start-shade"].waitForExistence(timeout: 5))
         app.buttons["Close"].tap()
-        app.buttons["Discard unsaved shift"].tap()
+        app.buttons["Discard this shift"].tap()
         // The tab bar cannot take taps until the shift cover has gone.
-        XCTAssertTrue(app.navigationBars["Practice shift"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["choice-vendor-start-shade"].waitForNonExistence(timeout: 5))
         app.tabBars.buttons["Progress"].tap()
         XCTAssertTrue(app.staticTexts["Completed shifts"].waitForExistence(timeout: 5))
         app.terminate()

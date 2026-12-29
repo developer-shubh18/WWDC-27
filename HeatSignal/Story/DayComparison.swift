@@ -26,7 +26,7 @@ nonisolated struct DayComparison {
         var stopped = false
         for (from, to) in zip(StoryClock.minutes, StoryClock.minutes.dropFirst()) {
             let score = events[events.count - 1].score
-            let situation = story.situation(at: from, category: HeatRiskEngine.category(for: score))
+            let situation = story.situation(at: from, category: ExposureCategory(score: score))
             // Warning signs offer no short break, so a careful day stops there.
             let choice = situation.choices.first { $0.kind == kind } ?? situation.choices.first { $0.kind == .stop }
             let used = stopped ? .stop : choice?.kind ?? .stop

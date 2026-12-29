@@ -12,11 +12,7 @@ struct ContentView: View {
                         Text(ScreenCopy.chooseTitle).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                         ForEach(WorkScenario.allCases) { scenario in
                             NavigationLink {
-                                if let story = StoryLibrary.story(for: scenario) {
-                                    JobIntroView(story: story, openLearn: openLearn)
-                                } else {
-                                    ScenarioSetupView(scenario: scenario)
-                                }
+                                JobIntroView(story: StoryLibrary.story(for: scenario), openLearn: openLearn)
                             } label: {
                                 ScenarioRow(scenario: scenario)
                             }

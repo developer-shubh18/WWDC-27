@@ -98,9 +98,13 @@ nonisolated struct Story {
 }
 
 nonisolated enum StoryLibrary {
-    static var allWritten: [Story] { [.rider] }
+    static var allWritten: [Story] { WorkScenario.allCases.map(story(for:)) }
 
-    static func story(for scenario: WorkScenario) -> Story? {
-        allWritten.first { $0.scenario == scenario }
+    static func story(for scenario: WorkScenario) -> Story {
+        switch scenario {
+        case .delivery: .rider
+        case .vending: .vendor
+        case .outdoor: .outdoor
+        }
     }
 }

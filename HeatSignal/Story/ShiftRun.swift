@@ -29,7 +29,7 @@ final class ShiftRun {
 
     var minute: Int { events.last?.minute ?? 0 }
     var exposure: Double { events.last?.score ?? 0 }
-    var category: ExposureCategory { HeatRiskEngine.category(for: exposure) }
+    var category: ExposureCategory { ExposureCategory(score: exposure) }
     var work: Int { events.compactMap(\.work).reduce(0, +) }
     var reachedHigh: Bool { events.contains { $0.category == .high } }
     /// The situation on screen. During an outcome it is the one just answered.

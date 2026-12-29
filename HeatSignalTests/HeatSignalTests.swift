@@ -18,121 +18,72 @@ private final class RecordingHapticOutput: HapticOutput {
 }
 
 @MainActor
-private final class FailingSessionRepository: SessionPersisting {
-    var attempts: [UUID] = []
-    var shouldFail = true
-
-    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent], story: StoryRecord?) throws {
-        attempts.append(id)
-        if shouldFail { throw CocoaError(.fileWriteUnknown) }
-    }
-}
-
-@MainActor
 struct HeatSignalTests {
-    @Test func failedSaveRetryAndReplayLifecycle() {
-        let repository = FailingSessionRepository()
-        let session = SimulationSession(configuration: ScenarioConfiguration(), repository: repository)
-        let initialID = session.runID
-        session.save()
-        #expect(repository.attempts.isEmpty)
-        for _ in 0..<4 { session.decide(.work) }
-        #expect(session.saveState == .failed)
-        #expect(!session.canLeaveWithoutDiscard)
-        #expect(!session.restart())
-        #expect(session.runID == initialID)
-        #expect(!session.decide(.cool))
-        repository.shouldFail = false
-        session.save()
-        #expect(repository.attempts == [initialID, initialID])
-        #expect(session.saveState == .saved)
-        session.save()
-        #expect(repository.attempts.count == 2)
-        #expect(session.restart())
-        #expect(session.runID != initialID)
-        #expect(session.model.events.count == 1)
-        #expect(session.saveState == .notSaved)
-    }
-
-    @Test func explicitDiscardRestartsFailedSession() {
-        let session = SimulationSession(configuration: ScenarioConfiguration(), repository: FailingSessionRepository())
-        for _ in 0..<4 { session.decide(.water) }
-        #expect(session.saveState == .failed)
-        #expect(session.restart(discardUnsaved: true))
-        #expect(!session.model.isComplete)
+    /// A shift as the first version of the app recorded it: every 30 minutes, with no story.
+    private let earlierShift = [0, 30, 60, 90, 120].map {
+        SimulationEvent(minute: $0, score: 48, title: "Rest in shade", explanation: "A break.")
     }
 
     @Test func historyRejectsIncompleteAndMalformedSessions() throws {
         let container = try SessionStore.container(inMemory: true)
-        let model = SimulationViewModel(configuration: ScenarioConfiguration())
         #expect(throws: SessionStoreError.self) {
-            try SessionStore.save(id: UUID(), configuration: model.configuration, events: model.events, story: nil, in: container.mainContext)
+            try SessionStore.save(id: UUID(), configuration: ScenarioConfiguration(), events: Array(earlierShift.prefix(1)),
+                                  story: nil, in: container.mainContext)
         }
-        for _ in 0..<4 { model.decide(.water) }
-        var malformed = model.events
+        var malformed = earlierShift
         malformed[2] = SimulationEvent(minute: 60, score: .nan, title: "", explanation: "")
         #expect(throws: SessionStoreError.self) {
-            try SessionStore.save(id: UUID(), configuration: model.configuration, events: malformed, story: nil, in: container.mainContext)
+            try SessionStore.save(id: UUID(), configuration: ScenarioConfiguration(), events: malformed, story: nil, in: container.mainContext)
         }
         #expect(try container.mainContext.fetchCount(FetchDescriptor<SavedSession>()) == 0)
     }
 
     @Test func repositorySavesCompletedSessionAndStableTimelineIdentity() throws {
         let container = try SessionStore.container(inMemory: true)
-        let session = SimulationSession(configuration: ScenarioConfiguration(),
-                                        repository: SwiftDataSessionRepository(container: container))
-        for _ in 0..<4 { session.decide(.shade) }
+        let session = ShiftSession(story: .rider, configuration: Story.rider.conditions,
+                                   repository: SwiftDataSessionRepository(container: container))
+        while session.run.phase != .ending {
+            if session.run.phase == .situation { session.run.choose(session.run.situation.choices[1]) }
+            if case .emergency(let step) = session.run.phase {
+                for choice in session.run.story.emergency[step].choices { session.run.answer(choice) }
+            }
+            session.proceed()
+        }
         #expect(session.saveState == .saved)
         let context = ModelContext(container)
         let saved = try #require(context.fetch(FetchDescriptor<SavedSession>()).first)
         #expect(saved.id == session.runID)
         #expect(saved.timeline.map(\.id) == saved.timeline.map(\.id))
-        #expect(saved.timeline.map(\.minute) == [0, 30, 60, 90, 120])
+        #expect(saved.timeline.map(\.minute) == [0, 150, 240, 300, 345])
+        #expect(saved.ending == .finished)
     }
 
-    @Test func engineRejectsInvalidInputs() {
+    @Test func configurationRejectsInvalidInputs() {
         var configuration = ScenarioConfiguration()
+        #expect(configuration.isValid)
         configuration.temperatureCelsius = .nan
-        #expect(HeatRiskEngine.initialScore(for: configuration) == nil)
+        #expect(!configuration.isValid)
         configuration.temperatureCelsius = 32
         configuration.humidityPercentage = 101
-        #expect(HeatRiskEngine.initialScore(for: configuration) == nil)
+        #expect(!configuration.isValid)
         configuration.humidityPercentage = 60
         configuration.durationMinutes = 0
-        #expect(HeatRiskEngine.initialScore(for: configuration) == nil)
+        #expect(!configuration.isValid)
     }
 
-    @Test func categoriesAndRecovery() {
-        #expect(HeatRiskEngine.category(for: 34.9) == .lower)
-        #expect(HeatRiskEngine.category(for: 35) == .elevated)
-        #expect(HeatRiskEngine.category(for: 65) == .high)
-        #expect(HeatRiskEngine.nextScore(95, decision: .work, activity: .strenuous) == 100)
-        #expect(HeatRiskEngine.nextScore(5, decision: .cool, activity: .light) == 0)
-        #expect(HeatRiskEngine.nextScore(60, decision: .water, activity: .light) == 60)
-        #expect(HeatRiskEngine.nextScore(60, decision: .shade, activity: .light) < 60)
-    }
-
-    @Test func completionAndReplay() {
-        let model = SimulationViewModel(configuration: ScenarioConfiguration())
-        for _ in 0..<4 { model.decide(.work) }
-        #expect(model.isComplete)
-        #expect(model.events.map(\.minute) == [0, 30, 60, 90, 120])
-        model.decide(.cool)
-        #expect(model.events.count == 5)
-        model.restart()
-        #expect(!model.isComplete)
-        #expect(model.events.count == 1)
-        #expect(model.score == 48)
+    @Test func categoriesKeepTheirThresholds() {
+        #expect(ExposureCategory(score: 34.9) == .lower)
+        #expect(ExposureCategory(score: 35) == .elevated)
+        #expect(ExposureCategory(score: 64.9) == .elevated)
+        #expect(ExposureCategory(score: 65) == .high)
     }
 
     @Test func historySaveRetryAndCascadeDeletion() throws {
         let container = try SessionStore.container(inMemory: true)
         let context = container.mainContext
-        let model = SimulationViewModel(configuration: ScenarioConfiguration())
-        for _ in 0..<4 { model.decide(.shade) }
         let id = UUID()
-        try SessionStore.save(id: id, configuration: model.configuration, events: model.events, story: nil, in: context)
-        try SessionStore.save(id: id, configuration: model.configuration, events: model.events, story: nil, in: context)
+        try SessionStore.save(id: id, configuration: ScenarioConfiguration(), events: earlierShift, story: nil, in: context)
+        try SessionStore.save(id: id, configuration: ScenarioConfiguration(), events: earlierShift, story: nil, in: context)
         let freshContext = ModelContext(container)
         let sessions = try freshContext.fetch(FetchDescriptor<SavedSession>())
         #expect(sessions.count == 1)
@@ -154,9 +105,7 @@ struct HeatSignalTests {
         let id = UUID()
         do {
             let container = try SessionStore.container(url: url)
-            let model = SimulationViewModel(configuration: ScenarioConfiguration())
-            for _ in 0..<4 { model.decide(.water) }
-            try SessionStore.save(id: id, configuration: model.configuration, events: model.events, story: nil, in: container.mainContext)
+            try SessionStore.save(id: id, configuration: ScenarioConfiguration(), events: earlierShift, story: nil, in: container.mainContext)
         }
         let reopened = try SessionStore.container(url: url)
         let sessions = try reopened.mainContext.fetch(FetchDescriptor<SavedSession>())
@@ -171,12 +120,10 @@ struct HeatSignalTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         let output = RecordingHapticOutput()
         let guidance = GuidanceService(defaults: defaults, haptics: output)
-        let model = SimulationViewModel(configuration: ScenarioConfiguration())
-        guidance.play(category: model.category)
-        model.decide(.work)
-        guidance.play(category: model.category)
+        guidance.play(category: .elevated)
+        guidance.play(category: .high)
         guidance.play(category: .high, emergency: true)
-        #expect(output.cues == [.elevated, HapticCue(category: model.category), .emergency])
+        #expect(output.cues == [.elevated, .high, .emergency])
         defaults.set(false, forKey: "hapticsEnabled")
         guidance.play(category: .high)
         #expect(output.cues.count == 3)

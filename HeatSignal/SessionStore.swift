@@ -49,6 +49,11 @@ enum SessionStoreError: Error {
     case invalidSession
 }
 
+@MainActor
+protocol SessionPersisting {
+    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent], story: StoryRecord?) throws
+}
+
 /// Each write uses its own context so rollback cannot discard unrelated UI changes.
 @MainActor
 struct SwiftDataSessionRepository: SessionPersisting {

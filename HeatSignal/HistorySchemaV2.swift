@@ -68,8 +68,8 @@ extension HistorySchemaV2.SavedSession {
 
     /// "6 orders" for a story shift, and nothing for an older one.
     var workText: String? {
-        guard ending != nil, let configuration, let story = StoryLibrary.story(for: configuration.scenario) else { return nil }
-        return story.unit.count(work)
+        guard ending != nil, let configuration else { return nil }
+        return StoryLibrary.story(for: configuration.scenario).unit.count(work)
     }
 
     var configuration: ScenarioConfiguration? {
@@ -79,9 +79,9 @@ extension HistorySchemaV2.SavedSession {
 
     /// The story this shift was played in, when its rules are still the same.
     var story: Story? {
-        guard let configuration, let story = StoryLibrary.story(for: configuration.scenario),
-              story.version == storyVersion else { return nil }
-        return story
+        guard let configuration else { return nil }
+        let story = StoryLibrary.story(for: configuration.scenario)
+        return story.version == storyVersion ? story : nil
     }
 
     var comparison: DayComparison? {
