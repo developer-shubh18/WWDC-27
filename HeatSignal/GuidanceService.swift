@@ -8,7 +8,7 @@ import UIKit
 final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
     static let interruptionNotification = AVAudioSession.interruptionNotification
     private(set) var isSpeaking = false
-    private(set) var audioMessage: String?
+    private(set) var audioMessage: LocalizedStringResource?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let synthesizer = AVSpeechSynthesizer()
     private(set) var hapticMessage: LocalizedStringResource?
@@ -19,6 +19,7 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
         self.haptics = haptics ?? CoreHapticOutput()
         super.init()
         synthesizer.delegate = self
+        synthesizer.usesApplicationAudioSession = false
     }
 
     static func pulseCount(category: ExposureCategory, emergency: Bool = false) -> Int {
@@ -33,17 +34,17 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
             audioMessage = "An English voice isn’t available on this device. All guidance is shown as text."
             return
         }
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
-            try AVAudioSession.sharedInstance().setActive(true)
-            let utterance = AVSpeechUtterance(string: text)
-            utterance.voice = voice
-            utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
-            synthesizer.speak(utterance)
-            isSpeaking = true
-        } catch {
-            audioMessage = "Audio couldn’t start. You can still read all guidance."
-        }
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = voice
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
+        synthesizer.speak(utterance)
+        isSpeaking = true
+    }
+
+    func announce(category: ExposureCategory, text: String) {
+        // Speech uses a system-managed session; haptics stay independent.
+        speak(text)
+        play(category: category)
     }
 
     func play(category: ExposureCategory, emergency: Bool = false) {
@@ -60,7 +61,6 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
     func stopSpeech() {
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func stop() {
@@ -76,9 +76,16 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
         Task { @MainActor [weak self] in
             guard let self, !self.synthesizer.isSpeaking else { return }
             self.isSpeaking = false
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        Task { @MainActor [weak self] in
+            guard let self, !self.synthesizer.isSpeaking else { return }
+            self.isSpeaking = false
+        }
+    }
+
 }
 
 enum HapticCue: Int, CaseIterable, Identifiable {
@@ -138,12 +145,9 @@ final class CoreHapticOutput: HapticOutput {
                         self.stop()
                     }
                 }
-                newEngine.stoppedHandler = { [weak self] _ in
-                    Task { @MainActor in
-                        guard let self, self.generation == token else { return }
-                        self.stop()
-                    }
-                }
+                // External stops do not replay alerts. Every explicit play starts
+                // the engine again and replaces its player. Avoid queuing a stop
+                // here: a delayed idle callback could stop a newer cue.
                 engine = newEngine
             }
             guard let engine else { return }

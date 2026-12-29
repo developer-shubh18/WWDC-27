@@ -7,12 +7,12 @@ struct LearningCard: Identifiable {
     let text: String
 
     static let lessons: [LearningCard] = [
-        LearningCard(id: "water", title: "Make water easy to reach", symbol: "drop",
-                     text: "Drink regularly during hot work rather than waiting for thirst. Keep drinking water nearby. Longer periods of sweating may also require electrolyte replacement."),
-        LearningCard(id: "rest", title: "Plan time to recover", symbol: "tree",
-                     text: "Rest in shade or a cooler place. Hotter conditions and harder work can require longer, more frequent breaks. A simulation cannot set your personal work–rest schedule."),
-        LearningCard(id: "signs", title: "Notice changes early", symbol: "person.crop.circle.badge.exclamationmark",
-                     text: "Headache, nausea, dizziness, weakness and heavy sweating can be signs of heat exhaustion. Stop work, move to a cool place and seek medical evaluation. Have someone stay with you.")
+        LearningCard(id: "water", title: String(localized: "Make water easy to reach"), symbol: "drop",
+                     text: String(localized: "Drink regularly during hot work rather than waiting for thirst. Keep drinking water nearby. Longer periods of sweating may also require electrolyte replacement.")),
+        LearningCard(id: "rest", title: String(localized: "Plan time to recover"), symbol: "tree",
+                     text: String(localized: "Rest in shade or a cooler place. Hotter conditions and harder work can require longer, more frequent breaks. A simulation cannot set your personal work–rest schedule.")),
+        LearningCard(id: "signs", title: String(localized: "Notice changes early"), symbol: "person.crop.circle.badge.exclamationmark",
+                     text: String(localized: "Headache, nausea, dizziness, weakness and heavy sweating can be signs of heat exhaustion. Stop work, move to a cool place and seek medical evaluation. Have someone stay with you."))
     ]
 }
 
@@ -31,7 +31,8 @@ struct LearnView: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(.red)
+                    .tint(HeatStyle.buttonFill)
+                    .foregroundStyle(.white)
                     .accessibilityIdentifier("emergencyResponse")
                 }
                 ForEach(LearningCard.lessons) { lesson in
@@ -50,7 +51,7 @@ struct LearningCardView: View {
     let lesson: LearningCard
     var body: some View {
         Surface {
-            Label(LocalizedStringKey(lesson.title), systemImage: lesson.symbol).font(.title2.bold())
+            Label(LocalizedStringKey(lesson.title), systemImage: lesson.symbol).font(.title2.bold()).accessibilityAddTraits(.isHeader)
             Text(LocalizedStringKey(lesson.text)).foregroundStyle(.secondary)
             GuidanceControls(text: lesson.title + ". " + lesson.text)
         }
@@ -63,12 +64,12 @@ struct EmergencyStep: Identifiable {
     let text: String
 
     static let steps = [
-        EmergencyStep(id: 1, title: "Call for emergency help",
-                      text: "Confusion, seizures or loss of consciousness during heat exposure can signal heat stroke. Call local emergency services immediately. Sweating does not rule it out."),
-        EmergencyStep(id: 2, title: "Start cooling now",
-                      text: "Move the person to a cooler or shaded place, remove outer clothing, wet their skin and fan them. Apply cold wet cloths while help is coming."),
-        EmergencyStep(id: 3, title: "Stay with them",
-                      text: "Follow the emergency dispatcher’s instructions. Do not give drinks to someone who is confused, unconscious or unable to swallow safely.")
+        EmergencyStep(id: 1, title: String(localized: "Call for emergency help"),
+                      text: String(localized: "Confusion, seizures or loss of consciousness during heat exposure can signal heat stroke. Call local emergency services immediately. Sweating does not rule it out.")),
+        EmergencyStep(id: 2, title: String(localized: "Start cooling now"),
+                      text: String(localized: "Move the person to a cooler or shaded place, remove outer clothing, wet their skin and fan them. Apply cold wet cloths while help is coming.")),
+        EmergencyStep(id: 3, title: String(localized: "Stay with them"),
+                      text: String(localized: "Follow the emergency dispatcher’s instructions. Do not give drinks to someone who is confused, unconscious or unable to swallow safely."))
     ]
     static var spokenText: String {
         steps.map { $0.title + ". " + $0.text }.joined(separator: " ")
@@ -84,7 +85,7 @@ struct EmergencyLearningView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Surface {
                     Label("Act immediately", systemImage: "exclamationmark.triangle.fill")
-                        .font(.title.bold()).foregroundStyle(.red)
+                        .font(.title.bold()).foregroundStyle(HeatStyle.danger)
                     Text("If this is happening now, call your local emergency number. Do not wait to finish this walkthrough.")
                         .font(.headline)
                     Text("Heat Signal cannot place an emergency call or detect an emergency.")
@@ -126,7 +127,7 @@ struct LearningSourcesView: View {
     var body: some View {
         Surface {
             Label("Sources & context", systemImage: "text.book.closed").font(.headline)
-            Text("Content checked against these public-health sources on 6 December 2026. Learning text is available offline; source websites require internet.")
+            Text("Content checked against these public-health sources on 7 December 2026. Learning text is available offline; source websites require internet.")
                 .font(.footnote).foregroundStyle(.secondary)
             if let url = URL(string: "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html") {
                 Link("CDC / NIOSH · Heat-related illnesses", destination: url)

@@ -1,14 +1,14 @@
 import Foundation
 import Observation
 
-enum WorkScenario: String, Codable, CaseIterable, Identifiable {
+nonisolated enum WorkScenario: String, Codable, CaseIterable, Identifiable {
     case delivery, vending, outdoor
     var id: Self { self }
     var title: String {
         switch self {
-        case .delivery: "Delivery rider"
-        case .vending: "Street vendor"
-        case .outdoor: "Outdoor shift"
+        case .delivery: String(localized: "Delivery rider")
+        case .vending: String(localized: "Street vendor")
+        case .outdoor: String(localized: "Outdoor shift")
         }
     }
     var symbol: String {
@@ -20,26 +20,26 @@ enum WorkScenario: String, Codable, CaseIterable, Identifiable {
     }
     var detail: String {
         switch self {
-        case .delivery: "Busy streets. Back-to-back deliveries."
-        case .vending: "A long afternoon at your stall."
-        case .outdoor: "Hands-on work under the sun."
+        case .delivery: String(localized: "Busy streets. Back-to-back deliveries.")
+        case .vending: String(localized: "A long afternoon at your stall.")
+        case .outdoor: String(localized: "Hands-on work under the sun.")
         }
     }
 }
 
-enum ActivityLevel: Int, Codable, CaseIterable, Identifiable {
+nonisolated enum ActivityLevel: Int, Codable, CaseIterable, Identifiable {
     case light, moderate, strenuous
     var id: Self { self }
     var title: String {
         switch self {
-        case .light: "Light"
-        case .moderate: "Moderate"
-        case .strenuous: "Strenuous"
+        case .light: String(localized: "Light")
+        case .moderate: String(localized: "Moderate")
+        case .strenuous: String(localized: "Strenuous")
         }
     }
 }
 
-struct ScenarioConfiguration: Codable {
+nonisolated struct ScenarioConfiguration: Codable {
     var scenario: WorkScenario = .delivery
     var temperatureCelsius = 32.0
     var humidityPercentage = 60.0
@@ -60,9 +60,9 @@ enum ExposureCategory: Int {
     case lower, elevated, high
     var title: String {
         switch self {
-        case .lower: "Lower exposure"
-        case .elevated: "Elevated exposure"
-        case .high: "High exposure"
+        case .lower: String(localized: "Lower exposure")
+        case .elevated: String(localized: "Elevated exposure")
+        case .high: String(localized: "High exposure")
         }
     }
     var symbol: String {
@@ -79,11 +79,11 @@ enum WorkDecision: String, CaseIterable, Identifiable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .work: "Continue working"
-        case .shade: "Rest in shade"
-        case .water: "Pause for water"
-        case .cool: "Move somewhere cooler"
-        case .intensity: "Increase activity"
+        case .work: String(localized: "Continue working")
+        case .shade: String(localized: "Rest in shade")
+        case .water: String(localized: "Pause for water")
+        case .cool: String(localized: "Move somewhere cooler")
+        case .intensity: String(localized: "Increase activity")
         }
     }
     var symbol: String {
@@ -97,17 +97,18 @@ enum WorkDecision: String, CaseIterable, Identifiable {
     }
     var explanation: String {
         switch self {
-        case .work: "More time working adds exposure in this illustrative model."
-        case .shade: "A recovery break removes direct sun and reduces accumulated exposure in this scenario."
-        case .water: "Water is one part of prevention. This pause does not cancel heat exposure or replace cooling and rest."
-        case .cool: "A cooler setting and rest reduce the simulated exposure."
-        case .intensity: "More demanding work adds to the scenario’s exposure."
+        case .work: String(localized: "More time working adds exposure in this illustrative model.")
+        case .shade: String(localized: "A recovery break removes direct sun and reduces accumulated exposure in this scenario.")
+        case .water: String(localized: "Water is one part of prevention. This pause does not cancel heat exposure or replace cooling and rest.")
+        case .cool: String(localized: "A cooler setting and rest reduce the simulated exposure.")
+        case .intensity: String(localized: "More demanding work adds to the scenario’s exposure.")
         }
     }
 }
 
 struct SimulationEvent: Identifiable {
-    let id = UUID()
+    // Minutes are unique within a run and remain stable when history is reloaded.
+    var id: Int { minute }
     let minute: Int
     let score: Double
     let title: String
@@ -175,7 +176,7 @@ final class SimulationViewModel {
             events = []
             return
         }
-        events = [SimulationEvent(minute: 0, score: initial, title: "Shift begins",
-                                  explanation: "Temperature, humidity, activity, sun and clothing set the opening scenario.")]
+        events = [SimulationEvent(minute: 0, score: initial, title: String(localized: "Shift begins"),
+                                  explanation: String(localized: "Temperature, humidity, activity, sun and clothing set the opening scenario."))]
     }
 }

@@ -15,7 +15,7 @@ struct SettingsView: View {
                 Toggle("Use Fahrenheit", isOn: $usesFahrenheit)
             }
             Section("Try the feedback") {
-                Button("Hear a sample") { guidance.speak("Heat Signal. Practice heat-safety decisions before your next shift.") }
+                Button("Hear a sample") { guidance.speak(String(localized: "Heat Signal. Practice heat-safety decisions before your next shift.")) }
                     .disabled(!audioEnabled)
                 ForEach(HapticCue.allCases) { cue in
                     Button {

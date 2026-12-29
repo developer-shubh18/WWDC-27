@@ -1,7 +1,9 @@
 import SwiftUI
+import SwiftData
 
 struct ScenarioSetupView: View {
     let scenario: WorkScenario
+    @Environment(\.modelContext) private var context
     @State private var configuration = ScenarioConfiguration()
     @AppStorage("usesFahrenheit") private var usesFahrenheit = false
     @State private var showSimulation = false
@@ -51,13 +53,15 @@ struct ScenarioSetupView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
+                    .tint(HeatStyle.buttonFill)
+                    .foregroundStyle(.white)
                 .disabled(!configuration.isValid)
             }
         }
         .navigationTitle(LocalizedStringKey(scenario.title))
         .fullScreenCover(isPresented: $showSimulation) {
             NavigationStack {
-                SimulationView(configuration: configuration)
+                SimulationView(configuration: configuration, repository: SwiftDataSessionRepository(container: context.container))
             }
             .tint(HeatStyle.accent)
         }

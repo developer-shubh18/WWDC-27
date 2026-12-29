@@ -1,0 +1,528 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ activity · %lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ activity · %2$lld minutes"
+          }
+        }
+      }
+    },
+    "%lld %@ · %lld%% humidity" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld %2$@ · %3$lld%% humidity"
+          }
+        }
+      }
+    },
+    "%lld decisions explored" : {
+
+    },
+    "%lld min · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld min · %2$@"
+          }
+        }
+      }
+    },
+    "%lld of %lld minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld minutes"
+          }
+        }
+      }
+    },
+    "%lld of %lld simulated minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld simulated minutes"
+          }
+        }
+      }
+    },
+    "%lld percent" : {
+
+    },
+    "1 hour" : {
+
+    },
+    "2 hours" : {
+
+    },
+    "3 hours" : {
+
+    },
+    "A cooler setting and rest reduce the simulated exposure." : {
+
+    },
+    "A few things worth knowing." : {
+
+    },
+    "A fresh start" : {
+
+    },
+    "A long afternoon at your stall." : {
+
+    },
+    "A recovery break removes direct sun and reduces accumulated exposure in this scenario." : {
+
+    },
+    "A short practice session. Decisions that matter." : {
+
+    },
+    "Act immediately" : {
+
+    },
+    "Activity" : {
+
+    },
+    "An English voice isn’t available on this device. All guidance is shown as text." : {
+
+    },
+    "Audio uses an English system voice. Voice availability depends on your device. Text is always available. Haptic cues depend on hardware and system settings." : {
+
+    },
+    "Built for the world outside" : {
+
+    },
+    "Busy streets. Back-to-back deliveries." : {
+
+    },
+    "Call for emergency help" : {
+
+    },
+    "CDC / NIOSH · Heat-related illnesses" : {
+
+    },
+    "Choose your workday" : {
+
+    },
+    "Close" : {
+
+    },
+    "Complete a practice shift to see your exposure story here." : {
+
+    },
+    "Completed shifts" : {
+
+    },
+    "Completed shifts are saved here. Your history never leaves this device." : {
+
+    },
+    "Confusion, seizures or loss of consciousness during heat exposure can signal heat stroke. Call local emergency services immediately. Sweating does not rule it out." : {
+
+    },
+    "Content checked against these public-health sources on 7 December 2026. Learning text is available offline; source websites require internet." : {
+
+    },
+    "Continue working" : {
+
+    },
+    "Custom haptics aren’t available. Follow the on-screen guidance." : {
+
+    },
+    "Delete all history" : {
+
+    },
+    "Delete all saved shifts?" : {
+
+    },
+    "Delete history" : {
+
+    },
+    "Delivery rider" : {
+
+    },
+    "Direct sunlight" : {
+
+    },
+    "Discard unsaved shift" : {
+
+    },
+    "Done" : {
+
+    },
+    "Drink regularly during hot work rather than waiting for thirst. Keep drinking water nearby. Longer periods of sweating may also require electrolyte replacement." : {
+
+    },
+    "Each choice advances the practice shift by 30 minutes. This is not a recommended break schedule." : {
+
+    },
+    "Educational information, not a diagnosis or individual clearance to work." : {
+
+    },
+    "Elevated exposure" : {
+
+    },
+    "Elevated exposure · two pulses" : {
+
+    },
+    "Emergency help and cooling go together. Reading these steps does not replace first-aid training." : {
+
+    },
+    "Emergency learning · four pulses" : {
+
+    },
+    "Emergency response" : {
+
+    },
+    "Environment" : {
+
+    },
+    "Explore a workday" : {
+
+    },
+    "Finishing a simulation does not mean a real shift is safe. The points are teaching aids, not personal guidance." : {
+
+    },
+    "Follow the emergency dispatcher’s instructions. Do not give drinks to someone who is confused, unconscious or unable to swallow safely." : {
+
+    },
+    "For riders, vendors and people working outdoors. Explore a shift without an account, location access or internet connection." : {
+
+    },
+    "For the people who keep the world moving. Practice heat-safety decisions before heading out." : {
+
+    },
+    "Hands-on work under the sun." : {
+
+    },
+    "Haptic cues" : {
+
+    },
+    "Headache, nausea, dizziness, weakness and heavy sweating can be signs of heat exhaustion. Stop work, move to a cool place and seek medical evaluation. Have someone stay with you." : {
+
+    },
+    "Hear a sample" : {
+
+    },
+    "Heat Signal" : {
+
+    },
+    "HEAT SIGNAL" : {
+
+    },
+    "Heat Signal cannot place an emergency call or detect an emergency." : {
+
+    },
+    "Heat Signal. Practice heat-safety decisions before your next shift." : {
+
+    },
+    "Heavy or protective clothing" : {
+
+    },
+    "High exposure" : {
+
+    },
+    "High exposure · three pulses" : {
+
+    },
+    "History couldn’t be deleted. Your saved shifts have been kept." : {
+
+    },
+    "History couldn’t be loaded. Try again." : {
+
+    },
+    "History couldn’t open" : {
+
+    },
+    "Humidity" : {
+
+    },
+    "If this is happening now, call your local emergency number. Do not wait to finish this walkthrough." : {
+
+    },
+    "ILLUSTRATIVE EXPOSURE" : {
+
+    },
+    "Illustrative exposure timeline" : {
+
+    },
+    "Illustrative points" : {
+
+    },
+    "Illustrative points • not a clinical measurement" : {
+
+    },
+    "Increase activity" : {
+
+    },
+    "Know the heat.\nPractice your next move." : {
+
+    },
+    "Learn" : {
+
+    },
+    "Learn the warning signs" : {
+
+    },
+    "Learning check-in" : {
+
+    },
+    "Leave this practice shift?" : {
+
+    },
+    "Light" : {
+
+    },
+    "Lower exposure" : {
+
+    },
+    "Lower exposure · one gentle pulse" : {
+
+    },
+    "Make water easy to reach" : {
+
+    },
+    "Mark as reviewed" : {
+
+    },
+    "Minutes" : {
+
+    },
+    "Moderate" : {
+
+    },
+    "More demanding work adds to the scenario’s exposure." : {
+
+    },
+    "More time working adds exposure in this illustrative model." : {
+
+    },
+    "Move somewhere cooler" : {
+
+    },
+    "Move the person to a cooler or shaded place, remove outer clothing, wet their skin and fan them. Apply cold wet cloths while help is coming." : {
+
+    },
+    "No account, tracking, location access or cloud sync. Simulation history stays on this device." : {
+
+    },
+    "No heavy clothing selected" : {
+
+    },
+    "Notice changes early" : {
+
+    },
+    "Offline • About 3 minutes" : {
+
+    },
+    "Offline. Private. No account needed." : {
+
+    },
+    "Open heat-safety learning" : {
+
+    },
+    "Opening Heat Signal" : {
+
+    },
+    "Original settings are unavailable. Your recorded events are shown below." : {
+
+    },
+    "OSHA · Water, rest and shade" : {
+
+    },
+    "Out of direct sunlight" : {
+
+    },
+    "Outdoor shift" : {
+
+    },
+    "Pause for water" : {
+
+    },
+    "Plan time to recover" : {
+
+    },
+    "Practical heat-safety learning for the workday ahead." : {
+
+    },
+    "Practice complete" : {
+
+    },
+    "Practice shift" : {
+
+    },
+    "Practice, not prediction. These scenarios do not measure your body or assess whether real work is safe." : {
+
+    },
+    "Progress" : {
+
+    },
+    "Read aloud" : {
+
+    },
+    "Replay this scenario" : {
+
+    },
+    "Rest in shade" : {
+
+    },
+    "Rest in shade or a cooler place. Hotter conditions and harder work can require longer, more frequent breaks. A simulation cannot set your personal work–rest schedule." : {
+
+    },
+    "Retry save" : {
+
+    },
+    "Reviewed · read again anytime" : {
+
+    },
+    "Saved to Progress" : {
+
+    },
+    "Saving your shift…" : {
+
+    },
+    "Set up an imagined shift. These values are not live weather." : {
+
+    },
+    "Settings" : {
+
+    },
+    "Shift begins" : {
+
+    },
+    "Shift length" : {
+
+    },
+    "Shift reflection" : {
+
+    },
+    "Simulate" : {
+
+    },
+    "Simulated minutes" : {
+
+    },
+    "Simulated shift progress" : {
+
+    },
+    "Small choices.\nA different workday." : {
+
+    },
+    "Sources & context" : {
+
+    },
+    "Spoken guidance" : {
+
+    },
+    "Start cooling now" : {
+
+    },
+    "Start practice shift" : {
+
+    },
+    "Starts at %lld points and ends at %lld points. Every event is described below." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Starts at %1$lld points and ends at %2$lld points. Every event is described below."
+          }
+        }
+      }
+    },
+    "Stay with them" : {
+
+    },
+    "Step %lld" : {
+
+    },
+    "Step into a simulated shift and explore how heat, effort and recovery change the day." : {
+
+    },
+    "Stop audio" : {
+
+    },
+    "Stop feedback" : {
+
+    },
+    "Stop reading" : {
+
+    },
+    "Street vendor" : {
+
+    },
+    "Strenuous" : {
+
+    },
+    "Temperature" : {
+
+    },
+    "Temperature, humidity, activity, sun and clothing set the opening scenario." : {
+
+    },
+    "The category describes this scenario, not your health or a safe limit for work." : {
+
+    },
+    "This permanently removes your saved shifts and their events from this device." : {
+
+    },
+    "This shift has not been saved. Discarding it removes this practice session." : {
+
+    },
+    "Try again" : {
+
+    },
+    "Try loading again" : {
+
+    },
+    "Try the feedback" : {
+
+    },
+    "Use Fahrenheit" : {
+
+    },
+    "Water is one part of prevention. This pause does not cancel heat exposure or replace cooling and rest." : {
+
+    },
+    "Welcome" : {
+
+    },
+    "What’s your next move?" : {
+
+    },
+    "You explored %lld decisions. Compare the changes below, then replay to try another approach." : {
+
+    },
+    "Your exposure story" : {
+
+    },
+    "Your next shift.\nA little more prepared." : {
+
+    },
+    "Your practice, on your device" : {
+
+    },
+    "Your preferences" : {
+
+    },
+    "Your saved data has not been deleted. Try opening it again." : {
+
+    },
+    "Your shift couldn’t be saved. Try again before leaving." : {
+
+    },
+    "Your simulated work" : {
+
+    },
+    "YOUR WORKDAY, REIMAGINED" : {
+
+    }
+  },
+  "version" : "1.3"
+}

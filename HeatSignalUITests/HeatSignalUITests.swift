@@ -2,9 +2,59 @@ import XCTest
 import XCUIAutomation
 
 final class HeatSignalUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<8 {
+            if element.isHittable { return }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable)
+    }
+
+    @MainActor
+    func testLearningRemainsAvailableWhenHistoryCannotOpen() throws {
+        let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
+        app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
+        app.launchEnvironment["HEATSIGNAL_STORAGE_FAILURE"] = "1"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["History couldn’t open"].waitForExistence(timeout: 10))
+        app.buttons["Open heat-safety learning"].tap()
+        app.buttons["emergencyResponse"].tap()
+        XCTAssertTrue(app.staticTexts["Act immediately"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testLargeTextDarkLearningAndAccessibility() throws {
+        let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
+        app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
+        app.launchEnvironment["HEATSIGNAL_LARGE_TEXT"] = "1"
+        app.launchEnvironment["HEATSIGNAL_DARK"] = "1"
+        app.launch()
+        let learn = app.buttons["Learn the warning signs"]
+        reveal(learn, in: app)
+        learn.tap()
+        let emergency = app.buttons["emergencyResponse"]
+        reveal(emergency, in: app)
+        emergency.tap()
+        XCTAssertTrue(app.staticTexts["Act immediately"].waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit(for: [.textClipped, .sufficientElementDescription])
+        let cooling = app.staticTexts["Start cooling now"]
+        reveal(cooling, in: app)
+        XCTAssertTrue(cooling.isHittable)
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "Emergency learning – largest text, dark"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     @MainActor
     func testHapticSettingsPersistAndSamplesRespectToggle() throws {
         let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
+        app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
         app.launch()
         XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
         app.buttons["exploreWorkday"].tap()
@@ -34,6 +84,7 @@ final class HeatSignalUITests: XCTestCase {
     @MainActor
     func testLandingSimulationHistoryAndLearning() throws {
         let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
+        app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
         app.launch()
         XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
         app.buttons["exploreWorkday"].tap()
@@ -49,7 +100,15 @@ final class HeatSignalUITests: XCTestCase {
         XCTAssertTrue(work.waitForExistence(timeout: 5))
         for _ in 0..<4 { work.tap() }
         XCTAssertTrue(app.staticTexts["Saved to Progress"].waitForExistence(timeout: 5))
-        app.buttons["Done"].tap()
+        let replay = app.buttons["Replay this scenario"]
+        reveal(replay, in: app)
+        replay.tap()
+        XCTAssertTrue(work.waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(work.exists)
+        app.buttons["Close"].tap()
+        app.buttons["Discard unsaved shift"].tap()
         app.tabBars.buttons["Progress"].tap()
         XCTAssertTrue(app.staticTexts["Completed shifts"].waitForExistence(timeout: 5))
         app.terminate()
@@ -61,5 +120,18 @@ final class HeatSignalUITests: XCTestCase {
         app.buttons["emergencyResponse"].tap()
         XCTAssertTrue(app.staticTexts["Act immediately"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Call for emergency help"].exists)
+        let reviewed = app.buttons["Mark as reviewed"]
+        reveal(reviewed, in: app)
+        reviewed.tap()
+        XCTAssertTrue(app.buttons["Reviewed · read again anytime"].exists)
+        app.tabBars.buttons["Progress"].tap()
+        let delete = app.buttons["Delete all history"]
+        reveal(delete, in: app)
+        delete.tap()
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.staticTexts["Completed shifts"].exists)
+        delete.tap()
+        app.buttons["Delete history"].tap()
+        XCTAssertTrue(app.staticTexts["A fresh start"].waitForExistence(timeout: 5))
     }
 }

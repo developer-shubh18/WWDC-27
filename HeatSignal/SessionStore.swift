@@ -51,12 +51,32 @@ enum HistoryMigrationPlan: SchemaMigrationPlan {
     static var stages: [MigrationStage] { [] }
 }
 
+enum SessionStoreError: Error {
+    case invalidSession
+}
+
+/// Each write uses its own context so rollback cannot discard unrelated UI changes.
+@MainActor
+struct SwiftDataSessionRepository: SessionPersisting {
+    let container: ModelContainer
+
+    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent]) throws {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        try SessionStore.save(id: id, configuration: configuration, events: events, in: context)
+    }
+}
+
 @MainActor
 enum SessionStore {
-    static func container(inMemory: Bool = false) throws -> ModelContainer {
+    static func container(inMemory: Bool = false, url: URL? = nil) throws -> ModelContainer {
         let schema = Schema(versionedSchema: HistorySchemaV1.self)
-        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory,
-                                               cloudKitDatabase: .none)
+        let configuration: ModelConfiguration
+        if let url {
+            configuration = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none)
+        } else {
+            configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
+        }
         let container = try ModelContainer(for: schema, migrationPlan: HistoryMigrationPlan.self,
                                            configurations: [configuration])
         container.mainContext.autosaveEnabled = false
@@ -65,6 +85,11 @@ enum SessionStore {
 
     static func save(id: UUID, configuration: ScenarioConfiguration,
                      events: [SimulationEvent], in context: ModelContext) throws {
+        guard configuration.isValid,
+              events.map(\.minute) == Array(stride(from: 0, through: configuration.durationMinutes, by: 30)),
+              events.allSatisfy({ $0.score.isFinite && (0...100).contains($0.score) }) else {
+            throw SessionStoreError.invalidSession
+        }
         // A stable run ID makes retries idempotent.
         let existing = try context.fetch(FetchDescriptor<SavedSession>(predicate: #Predicate { $0.id == id }))
         guard existing.isEmpty else { return }

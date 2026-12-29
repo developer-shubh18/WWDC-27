@@ -18,7 +18,78 @@ private final class RecordingHapticOutput: HapticOutput {
 }
 
 @MainActor
+private final class FailingSessionRepository: SessionPersisting {
+    var attempts: [UUID] = []
+    var shouldFail = true
+
+    func save(id: UUID, configuration: ScenarioConfiguration, events: [SimulationEvent]) throws {
+        attempts.append(id)
+        if shouldFail { throw CocoaError(.fileWriteUnknown) }
+    }
+}
+
+@MainActor
 struct HeatSignalTests {
+    @Test func failedSaveRetryAndReplayLifecycle() {
+        let repository = FailingSessionRepository()
+        let session = SimulationSession(configuration: ScenarioConfiguration(), repository: repository)
+        let initialID = session.runID
+        session.save()
+        #expect(repository.attempts.isEmpty)
+        for _ in 0..<4 { session.decide(.work) }
+        #expect(session.saveState == .failed)
+        #expect(!session.canLeaveWithoutDiscard)
+        #expect(!session.restart())
+        #expect(session.runID == initialID)
+        #expect(!session.decide(.cool))
+        repository.shouldFail = false
+        session.save()
+        #expect(repository.attempts == [initialID, initialID])
+        #expect(session.saveState == .saved)
+        session.save()
+        #expect(repository.attempts.count == 2)
+        #expect(session.restart())
+        #expect(session.runID != initialID)
+        #expect(session.model.events.count == 1)
+        #expect(session.saveState == .notSaved)
+    }
+
+    @Test func explicitDiscardRestartsFailedSession() {
+        let session = SimulationSession(configuration: ScenarioConfiguration(), repository: FailingSessionRepository())
+        for _ in 0..<4 { session.decide(.water) }
+        #expect(session.saveState == .failed)
+        #expect(session.restart(discardUnsaved: true))
+        #expect(!session.model.isComplete)
+    }
+
+    @Test func historyRejectsIncompleteAndMalformedSessions() throws {
+        let container = try SessionStore.container(inMemory: true)
+        let model = SimulationViewModel(configuration: ScenarioConfiguration())
+        #expect(throws: SessionStoreError.self) {
+            try SessionStore.save(id: UUID(), configuration: model.configuration, events: model.events, in: container.mainContext)
+        }
+        for _ in 0..<4 { model.decide(.water) }
+        var malformed = model.events
+        malformed[2] = SimulationEvent(minute: 60, score: .nan, title: "", explanation: "")
+        #expect(throws: SessionStoreError.self) {
+            try SessionStore.save(id: UUID(), configuration: model.configuration, events: malformed, in: container.mainContext)
+        }
+        #expect(try container.mainContext.fetchCount(FetchDescriptor<SavedSession>()) == 0)
+    }
+
+    @Test func repositorySavesCompletedSessionAndStableTimelineIdentity() throws {
+        let container = try SessionStore.container(inMemory: true)
+        let session = SimulationSession(configuration: ScenarioConfiguration(),
+                                        repository: SwiftDataSessionRepository(container: container))
+        for _ in 0..<4 { session.decide(.shade) }
+        #expect(session.saveState == .saved)
+        let context = ModelContext(container)
+        let saved = try #require(context.fetch(FetchDescriptor<SavedSession>()).first)
+        #expect(saved.id == session.runID)
+        #expect(saved.timeline.map(\.id) == saved.timeline.map(\.id))
+        #expect(saved.timeline.map(\.minute) == [0, 30, 60, 90, 120])
+    }
+
     @Test func engineRejectsInvalidInputs() {
         var configuration = ScenarioConfiguration()
         configuration.temperatureCelsius = .nan

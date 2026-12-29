@@ -4,7 +4,7 @@ import SwiftData
 struct HistoryView: View {
     @Environment(\.modelContext) private var context
     @State private var sessions: [SavedSession] = []
-    @State private var errorMessage: String?
+    @State private var errorMessage: LocalizedStringResource?
     @State private var confirmDelete = false
 
     var body: some View {
@@ -17,7 +17,7 @@ struct HistoryView: View {
             }
             if let errorMessage {
                 Section {
-                    Text(errorMessage).foregroundStyle(.red)
+                    Text(errorMessage).foregroundStyle(HeatStyle.danger)
                     Button("Try loading again", action: reload)
                 }
             } else if sessions.isEmpty {
@@ -79,8 +79,9 @@ struct HistoryDetailView: View {
 
     init(session: SavedSession) {
         self.session = session
-        events = session.timeline
-        configuration = try? JSONDecoder().decode(ScenarioConfiguration.self, from: session.configurationData)
+        events = session.timeline.filter { $0.score.isFinite && (0...100).contains($0.score) && $0.minute >= 0 }
+        let decoded = try? JSONDecoder().decode(ScenarioConfiguration.self, from: session.configurationData)
+        configuration = decoded?.isValid == true ? decoded : nil
     }
 
     var body: some View {

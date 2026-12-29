@@ -8,7 +8,12 @@ struct AppRootView: View {
     @State private var enteredApp = false
     @State private var selection: AppSection = .simulate
     @State private var showSettings = false
-    @State private var feedback = GuidanceService()
+    @State private var feedback: GuidanceService
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(defaults: UserDefaults = .standard) {
+        _feedback = State(initialValue: GuidanceService(defaults: defaults))
+    }
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -26,9 +31,10 @@ struct AppRootView: View {
                     }
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
-                    HStack {
+                    let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+                    layout {
                         Button("Welcome", systemImage: "house") { enteredApp = false }
-                        Spacer()
+                        if !dynamicTypeSize.isAccessibilitySize { Spacer() }
                         Button("Settings", systemImage: "slider.horizontal.3") { showSettings = true }
                     }
                     .font(.subheadline)
@@ -44,8 +50,11 @@ struct AppRootView: View {
             }
         }
         .tint(HeatStyle.accent)
-        .environment(feedback)
         .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
+        .environment(feedback)
+        .onChange(of: selection) { _, _ in feedback.stop() }
+        .onChange(of: enteredApp) { _, _ in feedback.stop() }
+        .onChange(of: showSettings) { _, _ in feedback.stop() }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { feedback.stop() }
         }
@@ -80,6 +89,8 @@ struct LandingView: View {
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(HeatStyle.buttonFill)
+                    .foregroundStyle(.white)
                     .accessibilityIdentifier("exploreWorkday")
                     Button { enter(.learn) } label: {
                         Label("Learn the warning signs", systemImage: "book")

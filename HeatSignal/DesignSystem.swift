@@ -1,13 +1,27 @@
 import SwiftUI
+import UIKit
 
 enum HeatStyle {
-    static let accent = Color.teal
+    static let accent = adaptive(light: 0x00645F, dark: 0x5ED5C6)
+    static let buttonFill = Color(red: 0, green: 0.44, blue: 0.42)
+    static let warning = adaptive(light: 0x875000, dark: 0xFFCB70)
+    static let danger = adaptive(light: 0xB02222, dark: 0xFFAAAA)
+
     static func color(for category: ExposureCategory) -> Color {
         switch category {
-        case .lower: .teal
-        case .elevated: .orange
-        case .high: .red
+        case .lower: accent
+        case .elevated: warning
+        case .high: danger
         }
+    }
+
+    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        Color(uiColor: UIColor { traits in
+            let value = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((value >> 16) & 255) / 255,
+                           green: CGFloat((value >> 8) & 255) / 255,
+                           blue: CGFloat(value & 255) / 255, alpha: 1)
+        })
     }
 }
 

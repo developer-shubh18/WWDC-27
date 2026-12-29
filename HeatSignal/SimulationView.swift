@@ -4,17 +4,15 @@ import SwiftData
 
 struct SimulationView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var model: SimulationViewModel
+    @State private var session: SimulationSession
+    private var model: SimulationViewModel { session.model }
+    private var saved: Bool { session.canLeaveWithoutDiscard }
     @State private var confirmExit = false
-    @Environment(\.modelContext) private var context
     @Environment(GuidanceService.self) private var guidance
-    @State private var runID = UUID()
-    @State private var saved = false
-    @State private var saveFailed = false
     @State private var pendingExit = false
 
-    init(configuration: ScenarioConfiguration) {
-        _model = State(initialValue: SimulationViewModel(configuration: configuration))
+    init(configuration: ScenarioConfiguration, repository: any SessionPersisting) {
+        _session = State(initialValue: SimulationSession(configuration: configuration, repository: repository))
     }
 
     var body: some View {
@@ -28,23 +26,21 @@ struct SimulationView: View {
                         if saved {
                             Label("Saved to Progress", systemImage: "checkmark.circle")
                         } else {
-                            Text(saveFailed ? "Your shift couldn’t be saved. Try again before leaving." : "Saving your shift…")
-                            Button("Retry save", action: saveSession)
+                            Text(session.saveState == .failed ? "Your shift couldn’t be saved. Try again before leaving." : "Saving your shift…")
+                            Button("Retry save", action: session.save)
                         }
                     }
                 } else {
                     ExposureStatusView(category: model.category, minute: model.elapsedMinutes,
                                        duration: model.configuration.durationMinutes)
                     Surface {
-                        Text("What’s your next move?").font(.title2.bold())
+                        Text("What’s your next move?").font(.title2.bold()).accessibilityAddTraits(.isHeader)
                         Text("Each choice advances the practice shift by 30 minutes. This is not a recommended break schedule.")
                             .font(.subheadline).foregroundStyle(.secondary)
                         ForEach(WorkDecision.allCases) { decision in
                             Button {
-                                model.decide(decision)
-                                guidance.play(category: model.category)
-                                guidance.speak(model.category.title + ". " + decision.explanation)
-                                if model.isComplete { saveSession() }
+                                guard session.decide(decision) else { return }
+                                guidance.announce(category: model.category, text: model.category.title + ". " + decision.explanation)
                             } label: {
                                 Label(LocalizedStringKey(decision.title), systemImage: decision.symbol)
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -73,32 +69,19 @@ struct SimulationView: View {
         }
         .confirmationDialog("Leave this practice shift?", isPresented: $confirmExit, titleVisibility: .visible) {
             Button("Discard unsaved shift", role: .destructive) {
-                if pendingExit { dismiss() } else { replay() }
+                if pendingExit { dismiss() } else { replay(discardUnsaved: true) }
             }
         } message: {
             Text("This shift has not been saved. Discarding it removes this practice session.")
         }
+        .interactiveDismissDisabled(!saved)
         .onAppear { guidance.play(category: model.category) }
         .onDisappear { guidance.stop() }
     }
 
-    private func saveSession() {
-        guard model.isComplete, !saved else { return }
-        do {
-            try SessionStore.save(id: runID, configuration: model.configuration, events: model.events, in: context)
-            saved = true
-            saveFailed = false
-        } catch {
-            saveFailed = true
-        }
-    }
-
-    private func replay() {
+    private func replay(discardUnsaved: Bool = false) {
+        guard session.restart(discardUnsaved: discardUnsaved) else { return }
         guidance.stop()
-        runID = UUID()
-        saved = false
-        saveFailed = false
-        model.restart()
         guidance.play(category: model.category)
     }
 }
@@ -122,6 +105,7 @@ struct ExposureStatusView: View {
             ProgressView(value: Double(minute), total: Double(duration))
                 .tint(HeatStyle.color(for: category))
                 .accessibilityLabel("Simulated shift progress")
+                .accessibilityValue("\(minute) of \(duration) minutes")
             Text("\(minute) of \(duration) simulated minutes")
                 .font(.subheadline.monospacedDigit())
         }
@@ -180,6 +164,8 @@ struct SimulationSummaryView: View {
                 .font(.footnote).foregroundStyle(.secondary)
             Button("Replay this scenario", systemImage: "arrow.counterclockwise", action: restart)
                 .buttonStyle(.borderedProminent)
+                    .tint(HeatStyle.buttonFill)
+                    .foregroundStyle(.white)
                 .controlSize(.large)
         }
     }
