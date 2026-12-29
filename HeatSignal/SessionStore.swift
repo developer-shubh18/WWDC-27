@@ -86,7 +86,7 @@ enum SessionStore {
     static func save(id: UUID, configuration: ScenarioConfiguration,
                      events: [SimulationEvent], in context: ModelContext) throws {
         guard configuration.isValid,
-              events.map(\.minute) == Array(stride(from: 0, through: configuration.durationMinutes, by: 30)),
+              events.map(\.minute) == expectedMinutes(configuration),
               events.allSatisfy({ $0.score.isFinite && (0...100).contains($0.score) }) else {
             throw SessionStoreError.invalidSession
         }
@@ -101,6 +101,12 @@ enum SessionStore {
             context.rollback()
             throw error
         }
+    }
+
+    private static func expectedMinutes(_ configuration: ScenarioConfiguration) -> [Int] {
+        configuration.durationMinutes == StoryClock.minutes.last
+            ? StoryClock.minutes
+            : Array(stride(from: 0, through: configuration.durationMinutes, by: 30))
     }
 
     static func delete(_ sessions: [SavedSession], in context: ModelContext) throws {

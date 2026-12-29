@@ -20,7 +20,7 @@ struct AppRootView: View {
             if enteredApp {
                 TabView(selection: $selection) {
                     Tab("Simulate", systemImage: "sun.max", value: .simulate) {
-                        ContentView(openSettings: openSettings)
+                        ContentView(openSettings: openSettings, openLearn: { selection = .learn })
                     }
                     Tab("Learn", systemImage: "book", value: .learn) {
                         NavigationStack { LearnView().settingsToolbar(open: openSettings) }
@@ -80,10 +80,10 @@ struct LandingView: View {
                     .foregroundStyle(HeatStyle.accent)
                 LandingArtwork()
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Your next shift.\nA little more prepared.")
+                    Text(ScreenCopy.landingTitle)
                         .font(.largeTitle.bold())
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("For the people who keep the world moving. Practice heat-safety decisions before heading out.")
+                    Text(ScreenCopy.landingText)
                         .font(.title3).foregroundStyle(.secondary)
                 }
                 VStack(spacing: 12) {
@@ -101,7 +101,7 @@ struct LandingView: View {
                     }
                     .buttonStyle(.bordered)
                 }
-                Label("Offline. Private. No account needed.", systemImage: "checkmark.shield")
+                Label(ScreenCopy.privacy, systemImage: "checkmark.shield")
                     .font(.subheadline)
                 EducationalNote()
             }

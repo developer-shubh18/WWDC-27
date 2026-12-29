@@ -37,7 +37,7 @@ struct Surface<Content: View>: View {
 
 struct EducationalNote: View {
     var body: some View {
-        Label("Practice, not prediction. These scenarios do not measure your body or assess whether real work is safe.", systemImage: "info.circle")
+        Label(ScreenCopy.note, systemImage: "info.circle")
             .font(.footnote)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

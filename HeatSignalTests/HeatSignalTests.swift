@@ -194,6 +194,20 @@ struct HeatSignalTests {
         #expect(!guidance.isSpeaking)
     }
 
+    @Test func cuePlaysOnlyWhenCategoryChanges() throws {
+        let suite = "HeatSignalCues." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let output = RecordingHapticOutput()
+        let guidance = GuidanceService(defaults: defaults, haptics: output)
+        guidance.playChange(from: .lower, to: .lower)
+        #expect(output.cues.isEmpty)
+        guidance.playChange(from: .lower, to: .elevated)
+        guidance.playChange(from: .elevated, to: .elevated)
+        guidance.playChange(from: .high, to: .elevated)
+        #expect(output.cues == [.elevated, .elevated])
+    }
+
     @Test func feedbackPreferencesAndPatterns() throws {
         let suite = "HeatSignalChecks." + UUID().uuidString
         let defaults = try #require(UserDefaults(suiteName: suite))

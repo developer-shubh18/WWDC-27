@@ -33,13 +33,15 @@ nonisolated struct Situation: Identifiable, Equatable {
 nonisolated enum WorkUnit {
     case orders, sales, loads
 
-    func count(_ number: Int) -> String {
+    func noun(_ number: Int) -> String {
         switch self {
-        case .orders: String(localized: "\(number) orders")
-        case .sales: String(localized: "\(number) sales")
-        case .loads: String(localized: "\(number) loads")
+        case .orders: number == 1 ? String(localized: "order") : String(localized: "orders")
+        case .sales: number == 1 ? String(localized: "sale") : String(localized: "sales")
+        case .loads: number == 1 ? String(localized: "load") : String(localized: "loads")
         }
     }
+
+    func count(_ number: Int) -> String { "\(number) \(noun(number))" }
 }
 
 nonisolated struct EmergencyChoice: Identifiable, Equatable {

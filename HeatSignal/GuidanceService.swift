@@ -47,6 +47,11 @@ final class GuidanceService: NSObject, AVSpeechSynthesizerDelegate {
         play(category: category)
     }
 
+    /// Repeating a cue for an unchanged category would only be noise.
+    func playChange(from old: ExposureCategory, to new: ExposureCategory) {
+        if old != new { play(category: new) }
+    }
+
     func play(category: ExposureCategory, emergency: Bool = false) {
         guard defaults.object(forKey: "hapticsEnabled") as? Bool ?? true else { return }
         let cue = HapticCue(category: category, emergency: emergency)

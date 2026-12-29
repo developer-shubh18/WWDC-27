@@ -2,18 +2,21 @@ import SwiftUI
 
 struct ContentView: View {
     let openSettings: () -> Void
+    let openLearn: () -> Void
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Choose your workday").font(.title2.bold())
-                        Text("A short practice session. Decisions that matter.")
-                            .foregroundStyle(.secondary)
+                        Text(ScreenCopy.chooseTitle).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                         ForEach(WorkScenario.allCases) { scenario in
                             NavigationLink {
-                                ScenarioSetupView(scenario: scenario)
+                                if let story = StoryLibrary.story(for: scenario) {
+                                    JobIntroView(story: story, openLearn: openLearn)
+                                } else {
+                                    ScenarioSetupView(scenario: scenario)
+                                }
                             } label: {
                                 ScenarioRow(scenario: scenario)
                             }
@@ -36,5 +39,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(openSettings: {})
+    ContentView(openSettings: {}, openLearn: {})
 }

@@ -57,6 +57,77 @@ final class HeatSignalUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Heat Signal"].waitForExistence(timeout: 5))
     }
 
+    /// Opens a job's shift and returns the running app.
+    @MainActor
+    private func startShift(_ job: String) -> XCUIApplication {
+        let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
+        app.launchEnvironment["HEATSIGNAL_UI_TEST_ID"] = UUID().uuidString
+        app.launch()
+        XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
+        app.buttons["exploreWorkday"].tap()
+        let row = app.buttons.containing(.staticText, identifier: job).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        press("startShift", in: app)
+        return app
+    }
+
+    @MainActor
+    private func press(_ identifier: String, in app: XCUIApplication) {
+        let button = app.buttons[identifier]
+        XCTAssertTrue(button.waitForExistence(timeout: 5), identifier)
+        reveal(button, in: app)
+        button.tap()
+    }
+
+    @MainActor
+    func testRiderDayFromLandingToHistory() throws {
+        let app = startShift("Delivery rider")
+        press("choice-rider-start-ride", in: app)
+        XCTAssertTrue(app.staticTexts["outcomeText"].waitForExistence(timeout: 5))
+        press("continueShift", in: app)
+        press("choice-rider-peak-all", in: app)
+        press("continueShift", in: app)
+        XCTAssertFalse(app.buttons["choice-rider-check-elevated-breaks"].exists)
+        press("choice-warning-240-stop", in: app)
+        press("continueShift", in: app)
+        XCTAssertTrue(app.staticTexts["Cooling down"].waitForExistence(timeout: 5))
+        press("continueShift", in: app)
+        XCTAssertTrue(app.staticTexts["A few days later."].waitForExistence(timeout: 5))
+        press("emergency-first-drink", in: app)
+        XCTAssertTrue(app.buttons["emergency-first-call"].exists)
+        XCTAssertFalse(app.buttons["continueShift"].exists)
+        for answer in ["first-call", "now-cool", "then-stay"] {
+            press("emergency-\(answer)", in: app)
+            press("continueShift", in: app)
+        }
+        XCTAssertTrue(app.staticTexts["endingTitle"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["6 orders"].exists)
+        reveal(app.buttons["replayDay"], in: app)
+        XCTAssertTrue(app.staticTexts["Saved to Progress"].exists)
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Delivery rider"].buttons["Close"].waitForNonExistence(timeout: 5))
+        app.tabBars.buttons["Progress"].tap()
+        XCTAssertTrue(app.staticTexts["Completed shifts"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Delivery rider"].exists)
+    }
+
+    @MainActor
+    func testShiftSurvivesBackgrounding() throws {
+        let app = startShift("Delivery rider")
+        press("choice-rider-start-fill", in: app)
+        let outcome = app.staticTexts["outcomeText"]
+        XCTAssertTrue(outcome.waitForExistence(timeout: 5))
+        let text = outcome.label
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackgroundSuspended, timeout: 10) || app.state == .runningBackground)
+        app.activate()
+        XCTAssertTrue(outcome.waitForExistence(timeout: 5))
+        XCTAssertEqual(outcome.label, text)
+        press("continueShift", in: app)
+        XCTAssertTrue(app.buttons["choice-rider-peak-one"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testLearningRemainsAvailableWhenHistoryCannotOpen() throws {
         let app = XCUIApplication(bundleIdentifier: "Parul-University.HeatSignal")
@@ -130,10 +201,10 @@ final class HeatSignalUITests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["exploreWorkday"].waitForExistence(timeout: 10))
         app.buttons["exploreWorkday"].tap()
-        let rider = app.buttons.containing(.staticText, identifier: "Delivery rider").firstMatch
-        if !rider.isHittable { app.swipeUp() }
-        XCTAssertTrue(rider.waitForExistence(timeout: 5))
-        rider.tap()
+        let vendor = app.buttons.containing(.staticText, identifier: "Street vendor").firstMatch
+        if !vendor.isHittable { app.swipeUp() }
+        XCTAssertTrue(vendor.waitForExistence(timeout: 5))
+        vendor.tap()
         let start = app.buttons["Start practice shift"]
         if !start.isHittable { app.swipeUp() }
         XCTAssertTrue(start.waitForExistence(timeout: 5))

@@ -129,14 +129,8 @@ struct LearningSourcesView: View {
             Label("Sources & context", systemImage: "text.book.closed").font(.headline)
             Text("Content checked against these public-health sources on 29 December 2026. Learning text is available offline; source websites require internet.")
                 .font(.footnote).foregroundStyle(.secondary)
-            if let url = URL(string: "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html") {
-                Link("CDC / NIOSH · Heat-related illnesses", destination: url)
-            }
-            if let url = URL(string: "https://www.osha.gov/heat-exposure/water-rest-shade") {
-                Link("OSHA · Water, rest and shade", destination: url)
-            }
-            if let url = URL(string: "https://www.cdc.gov/extreme-heat/media/pdf/Heat_Related_Illness.pdf") {
-                Link("CDC · What to look for and what to do", destination: url)
+            ForEach(HealthSource.allCases) { source in
+                Link(source.title, destination: source.url)
             }
             Text("Educational information, not a diagnosis or individual clearance to work.")
                 .font(.footnote).foregroundStyle(.secondary)
